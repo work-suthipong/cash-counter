@@ -195,6 +195,19 @@
   .icon-btn.sound-on { background: linear-gradient(160deg, #e3fbe8, #c9f5d4); border-color: #86e8a0; }
   .icon-btn.sound-off { background: var(--surface-sunken); border-color: var(--line); opacity: 0.75; }
 
+
+  /* ===== ไอคอนชุดใหม่ ===== */
+  .icon-btn .ic { width: 19px; height: 19px; display: block; }
+  .icon-btn.theme-auto { color: #4f46e5; }
+  .icon-btn.theme-light { color: #d97706; }
+  .icon-btn.theme-dark { color: #c4b5fd; }
+  .icon-btn.sound-on { color: #15803d; }
+  .icon-btn.sound-off { color: var(--ink-soft); }
+  .icon-btn { box-shadow: 0 2px 6px -2px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.6); }
+  .stepper button { display: flex; align-items: center; justify-content: center; padding: 0; }
+  .stepper button .ic { width: 16px; height: 16px; stroke-width: 2.6; }
+  .stepper button:last-of-type { color: var(--accent); }
+
   @keyframes icon-pop {
     0% { transform: scale(0.7) rotate(-10deg); }
     60% { transform: scale(1.12) rotate(4deg); }
@@ -809,8 +822,8 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="โหมดสี">🌓</button>
-        <button class="icon-btn" id="soundToggleBtn" type="button" aria-label="เปิด/ปิดเสียง">🔊</button>
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="โหมดสี"></button>
+        <button class="icon-btn" id="soundToggleBtn" type="button" aria-label="เปิด/ปิดเสียง"></button>
         <button class="icon-btn" id="resetAllBtn" type="button" aria-label="ล้างทั้งหมด" title="ล้างทั้งหมด">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         </button>
@@ -865,8 +878,8 @@
 
   <div class="save-bar">
     <button class="save-btn" id="saveBtn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
-      <span id="saveBtnLabel">บันทึก</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l4.8-4.6a1.6 1.6 0 0 1 2.2 0l3 2.9 1.6-1.5a1.6 1.6 0 0 1 2.2 0L20 15.5"/></svg>
+      <span id="saveBtnLabel">บันทึกเป็นรูปภาพ</span>
     </button>
   </div>
 
@@ -890,19 +903,34 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function () {
   "use strict";
 
   // แบงก์และเหรียญไทย
   var BANKNOTES = [1000, 500, 100, 50, 20];
-  var COINS = [10, 5, 2, 1];
+  var COINS = [10, 5, 2, 1, 0.5];
 
   var SECTIONS = [
     { key: "float", dotClass: "float", title: "เงินสำรองทอน" },
     { key: "sales", dotClass: "sales", title: "เงินขาย" }
   ];
+
+  /* ---------- ชุดไอคอนใหม่ (SVG เส้นมน สไตล์เดียวกันทั้งแอป) ---------- */
+  var ICON_PATHS = {
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>',
+    moon: '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/><path d="M17 3v3M15.5 4.5h3"/>',
+    auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/>',
+    volOn: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>',
+    volOff: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+    minus: '<path d="M6 12h12"/>',
+    plus: '<path d="M12 6v12M6 12h12"/>',
+    image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l4.8-4.6a1.6 1.6 0 0 1 2.2 0l3 2.9 1.6-1.5a1.6 1.6 0 0 1 2.2 0L20 15.5"/>',
+    check: '<path d="M5 12.8l4.4 4.4L19 7.4"/>'
+  };
+  function ICON(n) {
+    return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[n] || "") + '</svg>';
+  }
 
   var STORAGE_KEY = "cash-counter-v1";
   var SOUND_KEY = "cash-counter-sound";
@@ -1095,7 +1123,7 @@
 
     var minusBtn = document.createElement("button");
     minusBtn.type = "button";
-    minusBtn.textContent = "−";
+    minusBtn.innerHTML = ICON("minus");
     minusBtn.setAttribute("aria-label", "ลดจำนวน");
 
     var input = document.createElement("input");
@@ -1113,7 +1141,7 @@
 
     var plusBtn = document.createElement("button");
     plusBtn.type = "button";
-    plusBtn.textContent = "+";
+    plusBtn.innerHTML = ICON("plus");
     plusBtn.setAttribute("aria-label", "เพิ่มจำนวน");
 
     minusBtn.addEventListener("click", function () {
@@ -1382,9 +1410,9 @@
     btn.classList.add("just-toggled");
   }
   function updateThemeToggleUI() {
-    var icon = theme === "dark" ? "🌙" : (theme === "light" ? "☀️" : "🌓");
+    var icon = ICON(theme === "dark" ? "moon" : (theme === "light" ? "sun" : "auto"));
     var label = theme === "dark" ? "มืด" : (theme === "light" ? "สว่าง" : "อัตโนมัติ");
-    themeToggleBtn.textContent = icon;
+    themeToggleBtn.innerHTML = icon;
     themeToggleBtn.setAttribute("aria-label", "โหมดสี: " + label);
     themeToggleBtn.classList.remove("theme-auto", "theme-light", "theme-dark");
     themeToggleBtn.classList.add(
@@ -1404,7 +1432,7 @@
 
   var soundToggleBtn = document.getElementById("soundToggleBtn");
   function updateSoundToggleUI() {
-    soundToggleBtn.textContent = soundOn ? "🔊" : "🔇";
+    soundToggleBtn.innerHTML = ICON(soundOn ? "volOn" : "volOff");
     soundToggleBtn.setAttribute("aria-pressed", String(soundOn));
     soundToggleBtn.classList.remove("sound-on", "sound-off");
     soundToggleBtn.classList.add(soundOn ? "sound-on" : "sound-off");
@@ -1473,12 +1501,18 @@
 
   var saveBtn = document.getElementById("saveBtn");
   var saveBtnLabel = document.getElementById("saveBtnLabel");
-  var DEFAULT_SAVE_LABEL = "บันทึก";
+  var DEFAULT_SAVE_LABEL = "บันทึกเป็นรูปภาพ";
 
+  function setSaveIcon(name) {
+    var sv = saveBtn.querySelector("svg");
+    if (sv) { sv.setAttribute("stroke-width", "2"); sv.innerHTML = ICON_PATHS[name] || ""; }
+  }
   function flashLabel(text, isError) {
+    setSaveIcon(isError ? "image" : "check");
     saveBtnLabel.textContent = text;
     saveBtn.classList.toggle("is-error", !!isError);
     setTimeout(function () {
+      setSaveIcon("image");
       saveBtnLabel.textContent = DEFAULT_SAVE_LABEL;
       saveBtn.classList.remove("is-error");
     }, isError ? 2200 : 1600);
@@ -1562,58 +1596,29 @@
         backgroundColor: "#ffffff",
         useCORS: false
       });
-      var filenameBase = "สรุปยอดเงินสด-" + dateStamp();
+      var filenameBase = "สรุปยอดเงินสด-" + dateStamp() + (state.shift ? "-กะ" + state.shift : "");
+      var fileName = filenameBase + ".png";
 
-      var pdfBlob = null;
-      if (typeof window.jspdf !== "undefined") {
-        var jsPDF = window.jspdf.jsPDF;
-        var pdf = new jsPDF({ unit: "pt", format: "a4" });
-        var pageWidth = pdf.internal.pageSize.getWidth();
-        var pageHeight = pdf.internal.pageSize.getHeight();
-        var margin = 36;
-        var maxW = pageWidth - margin * 2;
-        var maxH = pageHeight - margin * 2;
+      var pngBlob = await new Promise(function (resolve) {
+        canvas.toBlob(function (b) { resolve(b); }, "image/png", 1.0);
+      });
 
-        var imgW = maxW;
-        var imgH = (imgW * canvas.height) / canvas.width;
-        if (imgH > maxH) {
-          imgH = maxH;
-          imgW = (imgH * canvas.width) / canvas.height;
-        }
-        var x = (pageWidth - imgW) / 2;
-        var y = margin;
-
-        pdf.addImage(canvas.toDataURL("image/png", 1.0), "PNG", x, y, imgW, imgH);
-        pdfBlob = pdf.output("blob");
-      }
-
-      if (downloads && pdfBlob) {
-        // Viewed inside Claude's own UI: use the official downloads capability.
-        await downloads.save({ filename: filenameBase + ".pdf", data: pdfBlob });
+      if (downloads && pngBlob) {
+        // เปิดอยู่ใน Claude: ใช้ความสามารถ downloads ของ Claude
+        await downloads.save({ filename: fileName, data: pngBlob });
         playCashierSound();
         vibrate([15, 40, 15]);
-        flashLabel("บันทึกแล้ว ✓", false);
-      } else if (pdfBlob && triggerBrowserDownload(pdfBlob, filenameBase + ".pdf")) {
-        // Normal website / installed app: save the PDF straight away, named,
-        // with no long-press or manual step required.
+        flashLabel("บันทึกแล้ว", false);
+      } else if (pngBlob && triggerBrowserDownload(pngBlob, fileName)) {
+        // เว็บ/แอปติดตั้ง: เซฟเป็นรูปภาพพร้อมชื่อไฟล์ทันที
         playCashierSound();
         vibrate([15, 40, 15]);
-        flashLabel("บันทึกแล้ว ✓", false);
+        flashLabel("บันทึกแล้ว", false);
       } else {
-        // Last resort (e.g. PDF library failed to load): try a plain named
-        // image download, else fall back to the manual long-press modal.
-        var pngBlob = await new Promise(function (resolve) {
-          canvas.toBlob(function (b) { resolve(b); }, "image/png", 1.0);
-        });
-        if (pngBlob && triggerBrowserDownload(pngBlob, filenameBase + ".png")) {
-          playCashierSound();
-          vibrate([15, 40, 15]);
-          flashLabel("บันทึกแล้ว ✓", false);
-        } else {
-          openSaveModal(canvas.toDataURL("image/png", 1.0));
-          playCashierSound();
-          saveBtnLabel.textContent = DEFAULT_SAVE_LABEL;
-        }
+        // สำรอง: แสดงรูปให้กดค้างเพื่อบันทึก
+        openSaveModal(canvas.toDataURL("image/png", 1.0));
+        playCashierSound();
+        saveBtnLabel.textContent = DEFAULT_SAVE_LABEL;
       }
     } catch (err) {
       var code = err && err.code;

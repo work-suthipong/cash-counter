@@ -616,6 +616,15 @@
     height: 4px;
     background: linear-gradient(90deg, #8a6a35, #f3d9a8 35%, #c9a15d 70%, #8a6a35);
   }
+  /* Keeps the brand/date/total text readable over whatever colors a
+     festival background happens to have, without needing a colored
+     overlay to wash the artwork out. */
+  .receipt-head.has-festive-bg,
+  .receipt-head.has-festive-bg .receipt-brand,
+  .receipt-head.has-festive-bg .receipt-sub,
+  .receipt-head.has-festive-bg .g-value {
+    text-shadow: 0 1px 4px rgba(0,0,0,0.65), 0 1px 1px rgba(0,0,0,0.4);
+  }
   /* Punthai elephant mark, top-right of the exported/shared image, drawn
      as a plain cream-colored PNG rather than a CSS mask — html2canvas
      (used to render the saved/shared image) doesn't rasterize
@@ -2619,22 +2628,27 @@ var FESTIVE_BAND_SRC = {
     return { start: start, stop: stop };
   })();
 
-  // The festival artwork goes behind the receipt's header — same brand
-  // banner, same brown/gold overlay for text contrast, but with the
-  // themed scene showing through underneath. Set as an inline
-  // background-image (not a CSS class) so .receipt-head's own
-  // background-size/position rules keep applying, and so it's just a
-  // style change — html2canvas captures it the same as everything else
-  // in #receiptBlock, no onclone trick needed here.
+  // The festival artwork goes behind the receipt's header, shown in its
+  // own colors (no brown brand wash on top) so it actually reads as the
+  // themed scene. Legibility is handled instead by a neutral black scrim
+  // — lighter near the top, darker toward the bottom where the big total
+  // sits — plus a text-shadow (added via the has-festive-bg class) that
+  // holds up regardless of how bright or busy the artwork underneath is.
+  // Set as an inline background-image (not a CSS class) so .receipt-head's
+  // own background-size/position rules keep applying; html2canvas
+  // captures it the same as everything else in #receiptBlock, no onclone
+  // trick needed here.
   var receiptHeadEl = document.querySelector(".receipt-head");
   function updateFestiveBand(key) {
     if (!receiptHeadEl) return;
     var src = FESTIVE_BAND_SRC[key];
     if (src) {
       receiptHeadEl.style.backgroundImage =
-        "linear-gradient(135deg, rgba(42,26,14,0.74) 0%, rgba(92,64,51,0.74) 100%), url(\"" + src + "\")";
+        "linear-gradient(180deg, rgba(10,8,6,0.16) 0%, rgba(10,8,6,0.5) 100%), url(\"" + src + "\")";
+      receiptHeadEl.classList.add("has-festive-bg");
     } else {
       receiptHeadEl.style.backgroundImage = "";
+      receiptHeadEl.classList.remove("has-festive-bg");
     }
   }
 

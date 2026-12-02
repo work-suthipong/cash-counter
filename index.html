@@ -603,7 +603,7 @@
      same branch. */
   .receipt-head {
     position: relative;
-    padding: 18px 18px 20px;
+    padding: 18px 58px 20px 18px;
     background: linear-gradient(135deg, #2a1a0e 0%, #5c4033 100%);
     color: #fff;
   }
@@ -613,6 +613,25 @@
     left: 0; right: 0; bottom: 0;
     height: 4px;
     background: linear-gradient(90deg, #8a6a35, #f3d9a8 35%, #c9a15d 70%, #8a6a35);
+  }
+  /* Punthai elephant mark, top-right of the exported/shared image — the
+     same mask-based logo used in the app header, recolored cream so it
+     reads against the dark banner. */
+  .receipt-logo {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    background: #f3d9a8;
+    -webkit-mask-image: var(--logo-mask);
+    mask-image: var(--logo-mask);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
   }
   .receipt-brand {
     font-family: var(--font-display);
@@ -801,6 +820,28 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* A slim rotating brass-gold arc "orbits" the logo badge — reads as a
+     loading ring without competing with the badge itself. */
+  .splash-logo-ring {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .splash-logo-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    padding: 2px;
+    background: conic-gradient(from 0deg, transparent 0deg, var(--gold, #f3d9a8) 70deg, transparent 150deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: splash-ring-spin 1.6s linear infinite;
+  }
   .splash-logo-badge {
     width: 84px;
     height: 84px;
@@ -831,17 +872,44 @@
     font-weight: 700;
     color: #ffffff;
     letter-spacing: -0.005em;
+    opacity: 0;
+    animation: splash-rise 0.5s ease 0.3s forwards;
   }
   .splash-subtitle {
     font-size: 13px;
     color: rgba(255,255,255,0.78);
     margin-top: -8px;
+    opacity: 0;
+    animation: splash-rise 0.5s ease 0.42s forwards;
+  }
+  /* A short gold highlight sweeps once across a thin track — a quiet
+     "working on it" cue instead of a literal percentage, since there's
+     nothing real to measure here. */
+  .splash-loading-bar {
+    width: 110px;
+    height: 3px;
+    margin-top: 2px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.18);
+    opacity: 0;
+    animation: splash-rise 0.5s ease 0.54s forwards;
+  }
+  .splash-loading-bar::after {
+    content: "";
+    display: block;
+    width: 36%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--gold, #f3d9a8), transparent);
+    animation: splash-bar-sweep 1.2s ease-in-out infinite;
   }
   .splash-version {
     font-size: 11px;
     color: rgba(255,255,255,0.6);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
+    opacity: 0;
+    animation: splash-rise 0.5s ease 0.64s forwards;
   }
   .splash-footer {
     position: absolute;
@@ -860,8 +928,26 @@
     0% { transform: scale(0.7); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
   }
+  @keyframes splash-ring-spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes splash-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes splash-bar-sweep {
+    0% { transform: translateX(-130%); }
+    100% { transform: translateX(270%); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .splash-logo-badge { animation: none; }
+    .splash-logo-ring::before { animation: none; }
+    .splash-loading-bar::after { animation: none; }
+    .splash-title, .splash-subtitle, .splash-loading-bar, .splash-version {
+      opacity: 1;
+      animation: none;
+      transform: none;
+    }
   }
   .app-version {
     display: block;
@@ -935,12 +1021,15 @@
 </head>
 <body>
 <div class="splash-screen" id="splashScreen" aria-hidden="true">
-  <div class="splash-logo-badge">
-    <div class="splash-logo"></div>
+  <div class="splash-logo-ring">
+    <div class="splash-logo-badge">
+      <div class="splash-logo"></div>
+    </div>
   </div>
   <div class="splash-title">นับเงิน</div>
   <div class="splash-subtitle">FOR - PUNTHAI N661</div>
-  <div class="splash-version">v1.02</div>
+  <div class="splash-loading-bar"></div>
+  <div class="splash-version">v2.0</div>
   <div class="splash-footer">
     <span>Powered by</span>
     <span class="powered-logo" aria-hidden="true">
@@ -1004,6 +1093,7 @@
        This same block is captured into the PDF. -->
   <div class="receipt" id="receiptBlock">
     <div class="receipt-head">
+      <div class="receipt-logo" aria-hidden="true"></div>
       <div class="receipt-brand">นับเงิน · สาขา N661</div>
       <div class="receipt-sub" id="receiptDate"></div>
       <div class="receipt-sub" id="receiptShift"></div>
@@ -1022,7 +1112,7 @@
     </button>
     <button class="save-btn secondary" id="shareBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12.5M12 3l-3.8 3.8M12 3l3.8 3.8"/><path d="M5 12.5v6a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg>
-      <span id="shareBtnLabel">แชร์สรุปยอด</span>
+      <span id="shareBtnLabel">แชร์</span>
     </button>
   </div>
 
@@ -1035,7 +1125,7 @@
     </div>
   </div>
 
-  <span class="app-version">นับเงิน v1.02</span>
+  <span class="app-version">นับเงิน v2.0</span>
   <div class="app-footer">
     <span>Powered by</span>
     <span class="powered-logo" aria-label="Powered by Windsor911">
@@ -1664,7 +1754,7 @@
   var shareBtn = document.getElementById("shareBtn");
   var shareBtnLabel = document.getElementById("shareBtnLabel");
   var SAVE_LABEL = "บันทึกเป็นรูปภาพ";
-  var SHARE_LABEL = "แชร์สรุปยอด";
+  var SHARE_LABEL = "แชร์";
 
   // Web Share API (level 2, file sharing) lets the native share sheet open
   // so the summary image can go straight to LINE, Messenger, email, etc. —

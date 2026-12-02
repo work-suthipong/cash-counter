@@ -603,7 +603,7 @@
      same branch. */
   .receipt-head {
     position: relative;
-    padding: 18px 58px 20px 18px;
+    padding: 18px 78px 20px 18px;
     background: linear-gradient(135deg, #2a1a0e 0%, #5c4033 100%);
     color: #fff;
   }
@@ -619,13 +619,16 @@
      (used to render the saved/shared image) doesn't rasterize
      mask-image, so the masked version showed up as a solid gold square
      in the exported file even though it looked right on screen. */
+  /* html2canvas captures this block at scale:2, so these CSS (1x) values
+     double to the requested 84px-tall / 102px-wide mark, 28px from the
+     right edge and 16px from the top, in the actual exported PNG. Native
+     file is 338x279, so width is set and height left to ratio. */
   .receipt-logo {
     position: absolute;
-    top: 16px;
-    right: 18px;
-    width: 34px;
-    height: 34px;
-    object-fit: contain;
+    top: 8px;
+    right: 14px;
+    width: 51px;
+    height: auto;
   }
   .receipt-brand {
     font-family: var(--font-display);

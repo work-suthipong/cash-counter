@@ -17,7 +17,7 @@
 
 <!-- Add to Home Screen / standalone app chrome -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1f6e5c">
+<meta name="theme-color" content="#5c4033">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,15 +37,15 @@
     --ink: #1f2420;
     --ink-soft: #5c6058;
     --line: #ddd9cf;
-    --accent: #1f6e5c;
-    --accent-soft: #e4f1ec;
-    --accent-ink: #0f4438;
+    --accent: #5c4033;
+    --accent-soft: #f4e6d6;
+    --accent-ink: #3a2210;
     --warn: #b5551f;
     --warn-soft: #fbe9dc;
     --gold: #a9762f;
     --gold-soft: #f6ead2;
     --gold-ink: #6e4c1c;
-    --accent-2: #0d4a3d;
+    --accent-2: #2a1a0e;
     --font-display: 'Space Grotesk', 'Sarabun', sans-serif;
     --font-body: 'Sarabun', 'Space Grotesk', sans-serif;
     --radius: 14px;
@@ -76,10 +76,10 @@
       --ink: #eceae4;
       --ink-soft: #9aa29c;
       --line: #343a3c;
-      --accent: #4fb89a;
-      --accent-soft: #223531;
-      --accent-ink: #9ee6cc;
-      --accent-2: #175a4a;
+      --accent: #8a6a4a;
+      --accent-soft: #3a2a1f;
+      --accent-ink: #e8c98a;
+      --accent-2: #5c4033;
       --warn: #e0894f;
       --warn-soft: #3a2a1f;
       --gold: #d4a655;
@@ -106,10 +106,10 @@
     --ink: #eceae4;
     --ink-soft: #9aa29c;
     --line: #343a3c;
-    --accent: #4fb89a;
-    --accent-soft: #223531;
-    --accent-ink: #9ee6cc;
-    --accent-2: #175a4a;
+    --accent: #8a6a4a;
+    --accent-soft: #3a2a1f;
+    --accent-ink: #e8c98a;
+    --accent-2: #5c4033;
     --warn: #e0894f;
     --warn-soft: #3a2a1f;
     --gold: #d4a655;
@@ -240,8 +240,8 @@
   .icon-btn.theme-light { background: linear-gradient(160deg, #fff7e0, #ffedb3); border-color: #fcd34d; }
   .icon-btn.theme-dark { background: linear-gradient(160deg, #2d2f55, #1c1e3a); border-color: #4b4f8a; color: #f5f3ff; }
 
-  /* Cute colored pill for the sound toggle: green when on, soft grey when muted. */
-  .icon-btn.sound-on { background: linear-gradient(160deg, #e3fbe8, #c9f5d4); border-color: #86e8a0; }
+  /* Cute colored pill for the sound toggle: brass when on, soft grey when muted. */
+  .icon-btn.sound-on { background: linear-gradient(160deg, var(--brass-plus-bg), var(--brass-on-bg)); border-color: var(--brass-on-border); }
   .icon-btn.sound-off { background: var(--surface-sunken); border-color: var(--line); opacity: 0.75; }
 
 
@@ -250,7 +250,7 @@
   .icon-btn.theme-auto { color: #4f46e5; }
   .icon-btn.theme-light { color: #d97706; }
   .icon-btn.theme-dark { color: #c4b5fd; }
-  .icon-btn.sound-on { color: #15803d; }
+  .icon-btn.sound-on { color: var(--brass-on-ink); }
   .icon-btn.sound-off { color: var(--ink-soft); }
   .icon-btn { box-shadow: 0 2px 6px -2px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.6); }
   .stepper button { display: flex; align-items: center; justify-content: center; padding: 0; }
@@ -685,8 +685,8 @@
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 12.5px;
-    color: #0f4438;
-    background: #e4f1ec;
+    color: #3a2210;
+    background: #f4e6d6;
     border-radius: 7px;
     min-width: 50px;
     text-align: center;
@@ -707,6 +707,12 @@
     min-width: 76px;
   }
   .receipt-row.zero .r-qty, .receipt-row.zero .r-amount { color: #b9bcb3; font-weight: 400; }
+  .receipt-footer {
+    padding: 2px 18px 14px;
+    font-size: 10.5px;
+    color: #9ca3af;
+    text-align: left;
+  }
 
   /* ============ Save / share buttons ============ */
   .save-bar {
@@ -1097,6 +1103,7 @@
       </div>
     </div>
     <div class="receipt-body" id="receiptBody"></div>
+    <div class="receipt-footer">Powered by Windsor911</div>
   </div>
 
   <div class="save-bar">

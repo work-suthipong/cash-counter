@@ -603,7 +603,7 @@
      same branch. */
   .receipt-head {
     position: relative;
-    padding: 18px 145px 20px 18px;
+    padding: 18px 108px 20px 18px;
     background-image: linear-gradient(135deg, #2a1a0e 0%, #5c4033 100%);
     background-size: cover;
     background-position: center;
@@ -631,15 +631,14 @@
      mask-image, so the masked version showed up as a solid gold square
      in the exported file even though it looked right on screen. */
   /* html2canvas captures this block at scale:2, so these CSS (1x) values
-     double in the actual exported PNG. Sized to roughly match the
-     reference export (elephant + "Punthai Thessaban Road 3" caption
-     baked into the same mark) at about 200x164px / 29px right / 17px
-     top in that 2x output. */
+     double in the actual exported PNG. Kept smaller than the mark's
+     native size so it sits as a tidy corner badge instead of dominating
+     the card and crowding the brand name onto two lines on a phone. */
   .receipt-logo {
     position: absolute;
-    top: 17px;
-    right: 29px;
-    width: 100px;
+    top: 14px;
+    right: 18px;
+    width: 72px;
     height: auto;
   }
   .receipt-brand {

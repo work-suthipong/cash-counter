@@ -957,7 +957,7 @@
   <div class="save-bar">
     <button class="save-btn" id="saveBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l4.8-4.6a1.6 1.6 0 0 1 2.2 0l3 2.9 1.6-1.5a1.6 1.6 0 0 1 2.2 0L20 15.5"/></svg>
-      <span id="saveBtnLabel">บันทึกเป็นรูปภาพ</span>
+      <span id="saveBtnLabel">แชร์สรุปยอด</span>
     </button>
   </div>
 
@@ -1004,7 +1004,8 @@
     minus: '<path d="M6 12h12"/>',
     plus: '<path d="M12 6v12M6 12h12"/>',
     image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l4.8-4.6a1.6 1.6 0 0 1 2.2 0l3 2.9 1.6-1.5a1.6 1.6 0 0 1 2.2 0L20 15.5"/>',
-    check: '<path d="M5 12.8l4.4 4.4L19 7.4"/>'
+    check: '<path d="M5 12.8l4.4 4.4L19 7.4"/>',
+    share: '<path d="M12 3v12.5M12 3l-3.8 3.8M12 3l3.8 3.8"/><path d="M5 12.5v6a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6"/>'
   };
   function ICON(n) {
     return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[n] || "") + '</svg>';
@@ -1581,18 +1582,30 @@
 
   var saveBtn = document.getElementById("saveBtn");
   var saveBtnLabel = document.getElementById("saveBtnLabel");
-  var DEFAULT_SAVE_LABEL = "บันทึกเป็นรูปภาพ";
+
+  // Web Share API (level 2, file sharing) lets the native share sheet open
+  // so the summary image can go straight to LINE, Messenger, email, etc. —
+  // only available in a real page context (installed app / mobile browser
+  // over https), not inside the Claude artifact preview.
+  var SHARE_SUPPORTED = (function () {
+    try { return typeof window.claude === "undefined" && !!(navigator.share && navigator.canShare); }
+    catch (e) { return false; }
+  })();
+  var IDLE_ICON = SHARE_SUPPORTED ? "share" : "image";
+  var DEFAULT_SAVE_LABEL = SHARE_SUPPORTED ? "แชร์สรุปยอด" : "บันทึกเป็นรูปภาพ";
+  saveBtnLabel.textContent = DEFAULT_SAVE_LABEL;
 
   function setSaveIcon(name) {
     var sv = saveBtn.querySelector("svg");
     if (sv) { sv.setAttribute("stroke-width", "2"); sv.innerHTML = ICON_PATHS[name] || ""; }
   }
+  setSaveIcon(IDLE_ICON);
   function flashLabel(text, isError) {
     setSaveIcon(isError ? "image" : "check");
     saveBtnLabel.textContent = text;
     saveBtn.classList.toggle("is-error", !!isError);
     setTimeout(function () {
-      setSaveIcon("image");
+      setSaveIcon(IDLE_ICON);
       saveBtnLabel.textContent = DEFAULT_SAVE_LABEL;
       saveBtn.classList.remove("is-error");
     }, isError ? 2200 : 1600);
@@ -1663,7 +1676,7 @@
     }
 
     saveBtn.disabled = true;
-    saveBtnLabel.textContent = "กำลังบันทึก...";
+    saveBtnLabel.textContent = SHARE_SUPPORTED ? "กำลังเตรียมแชร์..." : "กำลังบันทึก...";
 
     try {
       var downloads = (typeof window.claude !== "undefined")
@@ -1683,12 +1696,37 @@
         canvas.toBlob(function (b) { resolve(b); }, "image/png", 1.0);
       });
 
+      var shareFile = (SHARE_SUPPORTED && pngBlob)
+        ? new File([pngBlob], fileName, { type: "image/png" })
+        : null;
+      var canUseShare = shareFile && navigator.canShare({ files: [shareFile] });
+
       if (downloads && pngBlob) {
         // เปิดอยู่ใน Claude: ใช้ความสามารถ downloads ของ Claude
         await downloads.save({ filename: fileName, data: pngBlob });
         playCashierSound();
         vibrate([15, 40, 15]);
         flashLabel("บันทึกแล้ว", false);
+      } else if (canUseShare) {
+        // เปิดชีทแชร์ของเครื่อง ให้เลือกส่งรูปไปแอปไหนก็ได้ (LINE, อีเมล ฯลฯ)
+        try {
+          await navigator.share({ files: [shareFile], title: fileName });
+          playCashierSound();
+          vibrate([15, 40, 15]);
+          flashLabel("แชร์แล้ว", false);
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === "AbortError") {
+            saveBtnLabel.textContent = DEFAULT_SAVE_LABEL;
+          } else if (pngBlob && triggerBrowserDownload(pngBlob, fileName)) {
+            playCashierSound();
+            vibrate([15, 40, 15]);
+            flashLabel("บันทึกแล้ว", false);
+          } else {
+            openSaveModal(canvas.toDataURL("image/png", 1.0));
+            playCashierSound();
+            saveBtnLabel.textContent = DEFAULT_SAVE_LABEL;
+          }
+        }
       } else if (pngBlob && triggerBrowserDownload(pngBlob, fileName)) {
         // เว็บ/แอปติดตั้ง: เซฟเป็นรูปภาพพร้อมชื่อไฟล์ทันที
         playCashierSound();

@@ -1023,6 +1023,143 @@
     cursor: pointer;
   }
 
+  /* ---------- settings sheet (sound + festival effects) ---------- */
+  .settings-card { text-align: left; }
+  .settings-card h3 { text-align: center; margin-bottom: 10px; }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 2px;
+  }
+  .settings-row-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .settings-row-sub {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .settings-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 4px 0;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 27px;
+    flex: none;
+  }
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .switch-track {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+    transition: transform 0.2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .switch input:checked ~ .switch-track {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .switch input:checked ~ .switch-track .switch-thumb {
+    transform: translateX(19px);
+  }
+  .switch input:focus-visible ~ .switch-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .settings-sub-panel {
+    display: none;
+    padding: 4px 2px 2px;
+  }
+  .settings-sub-panel.open { display: block; }
+  .effects-mode-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .effects-mode-btn {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--surface-sunken);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .effects-mode-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .effects-picker {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .effects-picker.open { display: flex; }
+  .effect-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: var(--brass-bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .effect-chip-ic { font-size: 14px; line-height: 1; }
+  .effect-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .effects-auto-note {
+    margin-top: 10px;
+  }
+  #effectsCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+    display: none;
+  }
+  #effectsCanvas.on { display: block; }
+
   @media (max-width: 400px) {
     .summary .grand { font-size: 30px; }
     .denom-badge { min-width: 48px; font-size: 12px; }
@@ -1061,7 +1198,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="โหมดสี"></button>
-        <button class="icon-btn" id="soundToggleBtn" type="button" aria-label="เปิด/ปิดเสียง"></button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="ตั้งค่า" title="ตั้งค่า"></button>
         <button class="icon-btn" id="resetAllBtn" type="button" aria-label="ล้างทั้งหมด" title="ล้างทั้งหมด">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         </button>
@@ -1136,6 +1273,57 @@
     </div>
   </div>
 
+  <div class="save-modal" id="settingsModal">
+    <div class="save-modal-card settings-card">
+      <h3>ตั้งค่า</h3>
+
+      <div class="settings-row">
+        <div class="settings-row-text">
+          <div class="settings-row-title">เสียง</div>
+          <div class="settings-row-sub">เสียงกดปุ่มและเสียงแคชเชียร์</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="soundSwitch">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-row">
+        <div class="settings-row-text">
+          <div class="settings-row-title">เอฟเฟคเทศกาล</div>
+          <div class="settings-row-sub">หิมะ ฝน สงกรานต์ ลอยกระทง ลอยโคม คริสต์มาส</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="effectsSwitch">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="settings-sub-panel" id="effectsSubPanel">
+        <div class="effects-mode-row" role="radiogroup" aria-label="โหมดเอฟเฟค">
+          <button type="button" class="effects-mode-btn" id="effectsModeAutoBtn" data-mode="auto">อัตโนมัติตามเทศกาล</button>
+          <button type="button" class="effects-mode-btn" id="effectsModeManualBtn" data-mode="manual">เลือกเอง</button>
+        </div>
+        <div class="effects-picker" id="effectsPicker">
+          <button type="button" class="effect-chip" data-effect="none"><span class="effect-chip-ic">∅</span>ไม่มี</button>
+          <button type="button" class="effect-chip" data-effect="snow"><span class="effect-chip-ic">❄️</span>เกล็ดหิมะ</button>
+          <button type="button" class="effect-chip" data-effect="rain"><span class="effect-chip-ic">🌧️</span>ฝนตก</button>
+          <button type="button" class="effect-chip" data-effect="songkran"><span class="effect-chip-ic">💦</span>สงกรานต์</button>
+          <button type="button" class="effect-chip" data-effect="loikrathong"><span class="effect-chip-ic">🏮</span>ลอยกระทง</button>
+          <button type="button" class="effect-chip" data-effect="lantern"><span class="effect-chip-ic">🎐</span>ลอยโคม</button>
+          <button type="button" class="effect-chip" data-effect="christmas"><span class="effect-chip-ic">🎄</span>คริสต์มาส</button>
+        </div>
+        <div class="settings-row-sub effects-auto-note" id="effectsAutoNote"></div>
+      </div>
+
+      <button class="save-modal-close" id="settingsModalClose" type="button">ปิด</button>
+    </div>
+  </div>
+
+  <canvas id="effectsCanvas" aria-hidden="true"></canvas>
+
   <span class="app-version">นับเงิน v2.0</span>
   <div class="app-footer">
     <span>Powered by</span>
@@ -1171,7 +1359,8 @@
     plus: '<path d="M12 6v12M6 12h12"/>',
     image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l4.8-4.6a1.6 1.6 0 0 1 2.2 0l3 2.9 1.6-1.5a1.6 1.6 0 0 1 2.2 0L20 15.5"/>',
     check: '<path d="M5 12.8l4.4 4.4L19 7.4"/>',
-    share: '<path d="M12 3v12.5M12 3l-3.8 3.8M12 3l3.8 3.8"/><path d="M5 12.5v6a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6"/>'
+    share: '<path d="M12 3v12.5M12 3l-3.8 3.8M12 3l3.8 3.8"/><path d="M5 12.5v6a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.7a7.6 7.6 0 0 0-2.6-1.5L14 2h-4l-.4 2.7a7.6 7.6 0 0 0-2.6 1.5l-2.4-.7-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.7a7.6 7.6 0 0 0 2.6 1.5L10 22h4l.4-2.7a7.6 7.6 0 0 0 2.6-1.5l2.4.7 2-3.4z"/>'
   };
   function ICON(n) {
     return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[n] || "") + '</svg>';
@@ -1708,21 +1897,25 @@
   applyTheme();
   updateThemeToggleUI();
 
-  var soundToggleBtn = document.getElementById("soundToggleBtn");
+  // The standalone header sound button was folded into the settings sheet
+  // (see "settings sheet" below) so sound and effects live in one place.
+  var soundSwitch = document.getElementById("soundSwitch");
   function updateSoundToggleUI() {
-    soundToggleBtn.innerHTML = ICON(soundOn ? "volOn" : "volOff");
-    soundToggleBtn.setAttribute("aria-pressed", String(soundOn));
-    soundToggleBtn.classList.remove("sound-on", "sound-off");
-    soundToggleBtn.classList.add(soundOn ? "sound-on" : "sound-off");
+    if (!soundSwitch) return;
+    soundSwitch.checked = soundOn;
   }
-  soundToggleBtn.addEventListener("click", function () {
-    soundOn = !soundOn;
+  function setSoundOn(next) {
+    soundOn = next;
     try { localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0"); } catch (e) { /* ignore */ }
     updateSoundToggleUI();
-    bounceIcon(soundToggleBtn);
     vibrate(10);
     if (soundOn) playTickSound(true);
-  });
+  }
+  if (soundSwitch) {
+    soundSwitch.addEventListener("change", function () {
+      setSoundOn(soundSwitch.checked);
+    });
+  }
   updateSoundToggleUI();
 
   document.getElementById("resetAllBtn").addEventListener("click", function () {
@@ -1731,6 +1924,337 @@
     saveState();
     render();
   });
+
+  /* ---------- settings sheet (sound + festival effects) ---------- */
+
+  var settingsBtn = document.getElementById("settingsBtn");
+  settingsBtn.innerHTML = ICON("gear");
+
+  var settingsModal = document.getElementById("settingsModal");
+  var settingsModalClose = document.getElementById("settingsModalClose");
+  function openSettingsModal() { settingsModal.classList.add("open"); }
+  function closeSettingsModal() { settingsModal.classList.remove("open"); }
+  settingsBtn.addEventListener("click", function () {
+    bounceIcon(settingsBtn);
+    vibrate(10);
+    openSettingsModal();
+  });
+  settingsModalClose.addEventListener("click", closeSettingsModal);
+  settingsModal.addEventListener("click", function (e) {
+    if (e.target === settingsModal) closeSettingsModal();
+  });
+
+  // Festival-effect settings persist separately from sound/theme so they
+  // can be switched between "auto" (picked from today's date) and
+  // "manual" (the shop just wants one effect on regardless of date).
+  var EFFECTS_ON_KEY = "cash-counter-effects-on";
+  var EFFECTS_MODE_KEY = "cash-counter-effects-mode";
+  var EFFECTS_MANUAL_KEY = "cash-counter-effects-manual";
+
+  var effectsOn = true;
+  var effectsMode = "auto";
+  var effectsManual = "none";
+  try {
+    var storedEffectsOn = localStorage.getItem(EFFECTS_ON_KEY);
+    effectsOn = storedEffectsOn === null ? true : storedEffectsOn === "1";
+    var storedEffectsMode = localStorage.getItem(EFFECTS_MODE_KEY);
+    if (storedEffectsMode === "auto" || storedEffectsMode === "manual") effectsMode = storedEffectsMode;
+    var storedEffectsManual = localStorage.getItem(EFFECTS_MANUAL_KEY);
+    if (storedEffectsManual) effectsManual = storedEffectsManual;
+  } catch (e) { /* ignore */ }
+
+  var EFFECT_LABELS = {
+    none: "ไม่มี", snow: "เกล็ดหิมะ", rain: "ฝนตก", songkran: "สงกรานต์",
+    loikrathong: "ลอยกระทง", lantern: "ลอยโคม", christmas: "คริสต์มาส"
+  };
+
+  // Rough Gregorian-calendar windows for Thailand's main festivals, used
+  // only by "auto" mode. Loy Krathong follows the lunar calendar and
+  // moves year to year, so this uses its usual November window rather
+  // than computing the exact full-moon date.
+  function autoEffectForDate(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    if (m === 4 && day <= 16) return "songkran";
+    if (m === 11) return "loikrathong";
+    if (m === 12 || (m === 1 && day <= 2)) return "christmas";
+    if (m >= 6 && m <= 10) return "rain";
+    return "none";
+  }
+
+  var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function activeEffectKey() {
+    if (!effectsOn || reducedMotion) return "none";
+    if (effectsMode === "manual") return effectsManual;
+    return autoEffectForDate(new Date());
+  }
+
+  /* ---- lightweight canvas particle engine ---- */
+  var fx = (function () {
+    var canvas = document.getElementById("effectsCanvas");
+    var ctx = canvas.getContext("2d");
+    var particles = [];
+    var splashes = [];
+    var rafId = null;
+    var currentKey = "none";
+    var W = 0, H = 0;
+
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", function () {
+      if (currentKey !== "none") resize();
+    });
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function buildParticles(key) {
+      particles = [];
+      splashes = [];
+      var i, n;
+      if (key === "snow" || key === "christmas") {
+        n = key === "christmas" ? 46 : 60;
+        for (i = 0; i < n; i++) {
+          particles.push({
+            type: "snow", x: rand(0, W), y: rand(-H, H), r: rand(1.5, 4),
+            vy: rand(14, 34), drift: rand(-14, 14), sway: rand(0, Math.PI * 2),
+            swaySpeed: rand(0.4, 1.1), opacity: rand(0.5, 0.95)
+          });
+        }
+        if (key === "christmas") {
+          for (i = 0; i < 10; i++) {
+            particles.push({
+              type: "sparkle", x: rand(0, W), y: rand(0, H), r: rand(1, 2.2),
+              phase: rand(0, Math.PI * 2), speed: rand(1.2, 2.4)
+            });
+          }
+        }
+      } else if (key === "rain") {
+        for (i = 0; i < 70; i++) {
+          particles.push({
+            type: "rain", x: rand(0, W), y: rand(-H, H), len: rand(14, 26),
+            vy: rand(520, 760), opacity: rand(0.25, 0.55)
+          });
+        }
+      } else if (key === "songkran") {
+        for (i = 0; i < 46; i++) {
+          particles.push({
+            type: "drop", x: rand(0, W), y: rand(-H, H), vy: rand(220, 380),
+            opacity: rand(0.45, 0.85)
+          });
+        }
+      } else if (key === "loikrathong" || key === "lantern") {
+        if (key === "loikrathong") {
+          for (i = 0; i < 9; i++) {
+            particles.push({
+              type: "krathong", x: rand(0, W), y: H - rand(18, 70),
+              vx: rand(6, 16), r: rand(13, 20), bob: rand(0, Math.PI * 2),
+              bobSpeed: rand(0.6, 1.1)
+            });
+          }
+        }
+        n = key === "lantern" ? 12 : 7;
+        for (i = 0; i < n; i++) {
+          particles.push({
+            type: "lantern", x: rand(0, W), y: rand(H * 0.3, H + 60),
+            vy: rand(-26, -14), drift: rand(-6, 6), r: rand(9, 15),
+            flicker: rand(0, Math.PI * 2), resetDelay: rand(0, 6)
+          });
+        }
+      }
+    }
+
+    function step(dt) {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        if (p.type === "snow") {
+          p.sway += p.swaySpeed * dt;
+          p.y += p.vy * dt;
+          p.x += Math.sin(p.sway) * 8 * dt + p.drift * dt * 0.2;
+          if (p.y > H + 10) { p.y = -10; p.x = rand(0, W); }
+          if (p.x < -10) p.x = W + 10;
+          if (p.x > W + 10) p.x = -10;
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === "sparkle") {
+          p.phase += p.speed * dt;
+          var a = (Math.sin(p.phase) + 1) / 2;
+          ctx.globalAlpha = 0.25 + a * 0.5;
+          ctx.fillStyle = "#f3d9a8";
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === "rain") {
+          p.y += p.vy * dt;
+          if (p.y > H + 20) { p.y = -20; p.x = rand(0, W); }
+          ctx.globalAlpha = p.opacity;
+          ctx.strokeStyle = "#cfe0ef";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 3, p.y + p.len);
+          ctx.stroke();
+        } else if (p.type === "drop") {
+          p.y += p.vy * dt;
+          if (p.y > H - 4) {
+            splashes.push({ x: p.x, y: H - 4, r: 2, max: rand(14, 22), opacity: 0.6 });
+            p.y = rand(-H, -10);
+            p.x = rand(0, W);
+          }
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = "#6fb7e8";
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, 2, 5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === "krathong") {
+          p.bob += p.bobSpeed * dt;
+          p.x += p.vx * dt;
+          if (p.x - p.r > W) p.x = -p.r;
+          var by = p.y + Math.sin(p.bob) * 3;
+          ctx.globalAlpha = 0.95;
+          ctx.fillStyle = "#3a2210";
+          ctx.beginPath(); ctx.ellipse(p.x, by, p.r, p.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f3d9a8";
+          for (var pet = 0; pet < 6; pet++) {
+            var ang = (pet / 6) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.ellipse(p.x + Math.cos(ang) * p.r * 0.6, by + Math.sin(ang) * p.r * 0.28, p.r * 0.32, p.r * 0.16, ang, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#ffdf8a";
+          ctx.beginPath(); ctx.arc(p.x, by - 2, 2.4, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === "lantern") {
+          if (p.resetDelay > 0) { p.resetDelay -= dt; continue; }
+          p.y += p.vy * dt;
+          p.x += p.drift * dt;
+          p.flicker += dt * 3;
+          if (p.y < -30) {
+            p.y = H + rand(0, 60);
+            p.x = rand(0, W);
+          }
+          var glow = 0.75 + Math.sin(p.flicker) * 0.15;
+          ctx.globalAlpha = glow;
+          var grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.4);
+          grad.addColorStop(0, "rgba(255,210,130,0.9)");
+          grad.addColorStop(1, "rgba(255,210,130,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#e8a23f";
+          ctx.beginPath();
+          ctx.moveTo(p.x - p.r * 0.6, p.y - p.r * 0.7);
+          ctx.quadraticCurveTo(p.x - p.r, p.y + p.r * 0.5, p.x, p.y + p.r * 0.9);
+          ctx.quadraticCurveTo(p.x + p.r, p.y + p.r * 0.5, p.x + p.r * 0.6, p.y - p.r * 0.7);
+          ctx.quadraticCurveTo(p.x, p.y - p.r * 1.3, p.x - p.r * 0.6, p.y - p.r * 0.7);
+          ctx.fill();
+        }
+      }
+      if (splashes.length) {
+        for (var sIdx = splashes.length - 1; sIdx >= 0; sIdx--) {
+          var sp = splashes[sIdx];
+          sp.r += 40 * dt;
+          sp.opacity -= dt * 1.3;
+          if (sp.opacity <= 0 || sp.r > sp.max) { splashes.splice(sIdx, 1); continue; }
+          ctx.globalAlpha = sp.opacity;
+          ctx.strokeStyle = "#8fc6ec";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.y, sp.r, sp.r * 0.35, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    var lastT = null;
+    function loop(t) {
+      if (lastT === null) lastT = t;
+      var dt = Math.min((t - lastT) / 1000, 0.05);
+      lastT = t;
+      step(dt);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    }
+    function start(key) {
+      stop();
+      currentKey = key;
+      if (key === "none" || !EFFECT_LABELS.hasOwnProperty(key)) {
+        canvas.classList.remove("on");
+        return;
+      }
+      resize();
+      canvas.classList.add("on");
+      buildParticles(key);
+      lastT = null;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    return { start: start, stop: stop };
+  })();
+
+  function applyEffects() {
+    fx.start(activeEffectKey());
+  }
+
+  var effectsSwitch = document.getElementById("effectsSwitch");
+  var effectsSubPanel = document.getElementById("effectsSubPanel");
+  var effectsModeAutoBtn = document.getElementById("effectsModeAutoBtn");
+  var effectsModeManualBtn = document.getElementById("effectsModeManualBtn");
+  var effectsPicker = document.getElementById("effectsPicker");
+  var effectsAutoNote = document.getElementById("effectsAutoNote");
+  var effectChips = effectsPicker.querySelectorAll(".effect-chip");
+
+  function updateEffectsUI() {
+    effectsSwitch.checked = effectsOn;
+    effectsSubPanel.classList.toggle("open", effectsOn);
+    effectsModeAutoBtn.classList.toggle("active", effectsMode === "auto");
+    effectsModeManualBtn.classList.toggle("active", effectsMode === "manual");
+    effectsPicker.classList.toggle("open", effectsMode === "manual");
+    for (var i = 0; i < effectChips.length; i++) {
+      effectChips[i].classList.toggle("active", effectChips[i].getAttribute("data-effect") === effectsManual);
+    }
+    if (effectsMode === "auto") {
+      var todayKey = autoEffectForDate(new Date());
+      effectsAutoNote.textContent = todayKey === "none" ? "วันนี้ไม่มีเทศกาล" : ("วันนี้: " + EFFECT_LABELS[todayKey]);
+    } else {
+      effectsAutoNote.textContent = "";
+    }
+  }
+
+  effectsSwitch.addEventListener("change", function () {
+    effectsOn = effectsSwitch.checked;
+    try { localStorage.setItem(EFFECTS_ON_KEY, effectsOn ? "1" : "0"); } catch (e) { /* ignore */ }
+    updateEffectsUI();
+    applyEffects();
+    vibrate(10);
+  });
+
+  function onModeBtnClick() {
+    effectsMode = this.getAttribute("data-mode");
+    try { localStorage.setItem(EFFECTS_MODE_KEY, effectsMode); } catch (e) { /* ignore */ }
+    updateEffectsUI();
+    applyEffects();
+    vibrate(10);
+  }
+  effectsModeAutoBtn.addEventListener("click", onModeBtnClick);
+  effectsModeManualBtn.addEventListener("click", onModeBtnClick);
+
+  for (var ci = 0; ci < effectChips.length; ci++) {
+    effectChips[ci].addEventListener("click", function () {
+      effectsManual = this.getAttribute("data-effect");
+      try { localStorage.setItem(EFFECTS_MANUAL_KEY, effectsManual); } catch (e) { /* ignore */ }
+      updateEffectsUI();
+      applyEffects();
+      vibrate(10);
+    });
+  }
+
+  updateEffectsUI();
+  applyEffects();
 
   /* ---------- shift selector ---------- */
 

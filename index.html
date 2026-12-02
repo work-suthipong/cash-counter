@@ -604,7 +604,9 @@
   .receipt-head {
     position: relative;
     padding: 18px 145px 20px 18px;
-    background: linear-gradient(135deg, #2a1a0e 0%, #5c4033 100%);
+    background-image: linear-gradient(135deg, #2a1a0e 0%, #5c4033 100%);
+    background-size: cover;
+    background-position: center;
     color: #fff;
   }
   .receipt-head::after {
@@ -723,17 +725,13 @@
     color: #9ca3af;
     text-align: left;
   }
-  /* The festival artwork strip: hidden with no src (effects off / "none"),
-     shown as a full-width band once a themed effect is active — both on
-     screen and in the saved/shared image, since it's part of the receipt
-     itself rather than the floating-particle overlay. */
-  .receipt-festive-band {
-    display: none;
-    width: 100%;
-    height: auto;
-    vertical-align: top;
-  }
-  .receipt-festive-band.show { display: block; }
+  /* When a festival effect is active, .receipt-head gets an inline
+     background-image (set in JS) layering the brown/gold brand gradient
+     over the festival artwork, so the header itself carries the theme —
+     on screen and in the saved/shared image alike, since it's part of
+     the receipt DOM rather than the floating-particle overlay. The
+     gradient/colors below are the "no effect" default, used whenever
+     that inline background-image isn't set. */
 
   /* ============ Save / share buttons ============ */
   .save-bar {
@@ -1261,7 +1259,6 @@
       </div>
     </div>
     <div class="receipt-body" id="receiptBody"></div>
-    <img class="receipt-festive-band" id="receiptFestiveBand" alt="" aria-hidden="true">
     <div class="receipt-footer">Powered by Windsor911</div>
   </div>
 
@@ -2622,16 +2619,22 @@ var FESTIVE_BAND_SRC = {
     return { start: start, stop: stop };
   })();
 
-  var receiptFestiveBand = document.getElementById("receiptFestiveBand");
+  // The festival artwork goes behind the receipt's header — same brand
+  // banner, same brown/gold overlay for text contrast, but with the
+  // themed scene showing through underneath. Set as an inline
+  // background-image (not a CSS class) so .receipt-head's own
+  // background-size/position rules keep applying, and so it's just a
+  // style change — html2canvas captures it the same as everything else
+  // in #receiptBlock, no onclone trick needed here.
+  var receiptHeadEl = document.querySelector(".receipt-head");
   function updateFestiveBand(key) {
-    if (!receiptFestiveBand) return;
+    if (!receiptHeadEl) return;
     var src = FESTIVE_BAND_SRC[key];
     if (src) {
-      if (receiptFestiveBand.getAttribute("src") !== src) receiptFestiveBand.src = src;
-      receiptFestiveBand.classList.add("show");
+      receiptHeadEl.style.backgroundImage =
+        "linear-gradient(135deg, rgba(42,26,14,0.74) 0%, rgba(92,64,51,0.74) 100%), url(\"" + src + "\")";
     } else {
-      receiptFestiveBand.classList.remove("show");
-      receiptFestiveBand.removeAttribute("src");
+      receiptHeadEl.style.backgroundImage = "";
     }
   }
 

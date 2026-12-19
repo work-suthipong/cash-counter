@@ -1420,6 +1420,7 @@
 
   var STORAGE_KEY = "cash-counter-v1";
   var SOUND_KEY = "cash-counter-sound";
+  var DATE_KEY = "cash-counter-date";
 
   /* ---------- sound effects ---------- */
   // The "cha-ching" cashier sound is a real recorded clip (embedded as a
@@ -1529,7 +1530,30 @@
     }
   }
 
+  function todayDateStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  // Clears the counting data automatically once the calendar date rolls
+  // over past midnight, so a new day always starts from zero instead of
+  // carrying over the previous day's tallies.
+  function applyDailyResetIfNeeded() {
+    var today = todayDateStr();
+    var lastDate;
+    try { lastDate = localStorage.getItem(DATE_KEY); } catch (e) { lastDate = null; }
+    var didReset = false;
+    if (lastDate && lastDate !== today) {
+      state = { float: {}, sales: {}, shift: null, shiftAuto: true };
+      saveState();
+      didReset = true;
+    }
+    try { localStorage.setItem(DATE_KEY, today); } catch (e) { /* ignore */ }
+    return didReset;
+  }
+
   var state = loadState();
+  applyDailyResetIfNeeded();
 
   /* ---------- haptic feedback ---------- */
   function vibrate(pattern) {
@@ -1857,6 +1881,9 @@
 
   function updateDateTime() {
     applyAutoShiftIfNeeded();
+    if (applyDailyResetIfNeeded()) {
+      render();
+    }
     var now = new Date();
     var dateStr = now.toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" });
     var timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
@@ -2976,7 +3003,10 @@
 
       if (canUseShare) {
         try {
-          await navigator.share({ files: [shareFile], title: r.fileName });
+          // No title/text here on purpose: passing one causes several share
+          // targets (LINE, Messenger, etc.) to prefill it as a caption
+          // alongside the photo, which showed up as unwanted stuck-on text.
+          await navigator.share({ files: [shareFile] });
           playCashierSound();
           vibrate([15, 40, 15]);
           flashLabel(shareBtn, shareBtnLabel, "share", SHARE_LABEL, "แชร์แล้ว", false);

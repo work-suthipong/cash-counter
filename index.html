@@ -1393,7 +1393,7 @@
 
   // แบงก์และเหรียญไทย
   var BANKNOTES = [1000, 500, 100, 50, 20];
-  var COINS = [10, 5, 2, 1, 0.5];
+  var COINS = [10, 5, 2, 1, 0.5, 0.25];
 
   var SECTIONS = [
     { key: "sales", dotClass: "sales", title: "เงินขาย" },
@@ -2825,15 +2825,11 @@
   var SAVE_LABEL = "บันทึกเป็นรูปภาพ";
   var SHARE_LABEL = "แชร์";
 
-  // Web Share API (level 2, file sharing) lets the native share sheet open
-  // so the summary image can go straight to LINE, Messenger, email, etc. —
-  // only available in a real page context (installed app / mobile browser
-  // over https), not inside the Claude artifact preview.
-  var SHARE_SUPPORTED = (function () {
-    try { return typeof window.claude === "undefined" && !!(navigator.share && navigator.canShare); }
-    catch (e) { return false; }
-  })();
-  if (!SHARE_SUPPORTED && shareBtn) shareBtn.style.display = "none";
+  // The share button always stays visible: handleShare() below feature-
+  // detects the Web Share API at click time and falls back to a plain
+  // browser download (and, as a last resort, the save modal) on any
+  // device/browser that can't share files directly, so there's no longer
+  // a context where the button would silently disappear.
 
   function setBtnIcon(btn, name) {
     var sv = btn.querySelector("svg");
@@ -2999,7 +2995,12 @@
     try {
       var r = await renderReceiptPng();
       var shareFile = r.pngBlob ? new File([r.pngBlob], r.fileName, { type: "image/png" }) : null;
-      var canUseShare = shareFile && navigator.canShare({ files: [shareFile] });
+      var canUseShare = false;
+      try {
+        canUseShare = !!(shareFile && navigator.share && navigator.canShare && navigator.canShare({ files: [shareFile] }));
+      } catch (e) {
+        canUseShare = false;
+      }
 
       if (canUseShare) {
         try {

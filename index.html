@@ -1398,15 +1398,11 @@
       <div class="settings-row">
         <div class="settings-row-text">
           <div class="settings-row-title">ธีม</div>
-          <div class="settings-row-sub">เปลี่ยนสีทั้งแอปพร้อมพื้นหลัง/เอฟเฟคของธีมนั้นให้อัตโนมัติ</div>
+          <div class="settings-row-sub">อัตโนมัติตามเทศกาล นอกเทศกาลใช้ธีมปกติ หรือเลือกธีมเองได้</div>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="effectsSwitch">
-          <span class="switch-track"><span class="switch-thumb"></span></span>
-        </label>
       </div>
 
-      <div class="settings-sub-panel" id="effectsSubPanel">
+      <div class="settings-sub-panel open" id="effectsSubPanel">
         <div class="effects-mode-row" role="radiogroup" aria-label="โหมดธีม">
           <button type="button" class="effects-mode-btn" id="effectsModeAutoBtn" data-mode="auto">อัตโนมัติตามเทศกาล</button>
           <button type="button" class="effects-mode-btn" id="effectsModeManualBtn" data-mode="manual">เลือกเอง</button>
@@ -2148,16 +2144,17 @@
   // a COLOR_THEMES id — older saved values from before themes existed
   // stored a bare effect key instead ("none"), normalized to "classic"
   // below since COLOR_THEMES isn't built yet at this point in the file.
-  var EFFECTS_ON_KEY = "cash-counter-effects-on";
   var EFFECTS_MODE_KEY = "cash-counter-effects-mode";
   var EFFECTS_MANUAL_KEY = "cash-counter-effects-manual";
 
-  var effectsOn = true;
+  // Theming is always on now — there's no master off switch, so the shop
+  // can't end up stuck with no theme at all. "auto" (festival-aware,
+  // falling back to the plain classic look outside any festival window)
+  // is still the default; a cashier can switch to "manual" and pick any
+  // theme by hand.
   var effectsMode = "auto";
   var effectsManual = "classic";
   try {
-    var storedEffectsOn = localStorage.getItem(EFFECTS_ON_KEY);
-    effectsOn = storedEffectsOn === null ? true : storedEffectsOn === "1";
     var storedEffectsMode = localStorage.getItem(EFFECTS_MODE_KEY);
     if (storedEffectsMode === "auto" || storedEffectsMode === "manual") effectsMode = storedEffectsMode;
     var storedEffectsManual = localStorage.getItem(EFFECTS_MANUAL_KEY);
@@ -2276,7 +2273,6 @@
   var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   function activeThemeId() {
-    if (!effectsOn) return "classic";
     if (effectsMode === "manual") return colorThemeById(effectsManual).id;
     return autoThemeForDate(new Date());
   }
@@ -3338,7 +3334,6 @@
     applyThemeMusic();
   }
 
-  var effectsSwitch = document.getElementById("effectsSwitch");
   var effectsSubPanel = document.getElementById("effectsSubPanel");
   var effectsModeAutoBtn = document.getElementById("effectsModeAutoBtn");
   var effectsModeManualBtn = document.getElementById("effectsModeManualBtn");
@@ -3361,9 +3356,7 @@
   var effectChips = effectsPicker.querySelectorAll(".effect-chip");
 
   function updateEffectsUI() {
-    effectsSwitch.checked = effectsOn;
     if (musicSwitch) musicSwitch.checked = musicOn;
-    effectsSubPanel.classList.toggle("open", effectsOn);
     effectsModeAutoBtn.classList.toggle("active", effectsMode === "auto");
     effectsModeManualBtn.classList.toggle("active", effectsMode === "manual");
     effectsPicker.classList.toggle("open", effectsMode === "manual");
@@ -3377,14 +3370,6 @@
       effectsAutoNote.textContent = "";
     }
   }
-
-  effectsSwitch.addEventListener("change", function () {
-    effectsOn = effectsSwitch.checked;
-    try { localStorage.setItem(EFFECTS_ON_KEY, effectsOn ? "1" : "0"); } catch (e) { /* ignore */ }
-    updateEffectsUI();
-    applyEffects();
-    vibrate(10);
-  });
 
   if (musicSwitch) {
     musicSwitch.addEventListener("change", function () {

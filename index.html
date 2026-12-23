@@ -1413,6 +1413,17 @@
         </div>
         <div class="effects-picker" id="effectsPicker"></div>
         <div class="settings-row-sub effects-auto-note" id="effectsAutoNote"></div>
+        <div class="settings-divider"></div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-title">เพลงธีม</div>
+            <div class="settings-row-sub">เล่นเพลงประกอบธีมอัตโนมัติ ถ้าธีมนั้นมีเพลง</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="musicSwitch">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
       </div>
 
       <button class="save-modal-close" id="settingsModalClose" type="button">ปิด</button>
@@ -1420,6 +1431,7 @@
   </div>
 
   <canvas id="effectsCanvas" aria-hidden="true"></canvas>
+  <audio id="themeMusic" loop preload="none" aria-hidden="true"></audio>
 
   <span class="app-version">นับเงิน v2.0</span>
   <div class="app-footer">
@@ -1465,6 +1477,7 @@
 
   var STORAGE_KEY = "cash-counter-v1";
   var SOUND_KEY = "cash-counter-sound";
+  var MUSIC_ON_KEY = "cash-counter-music-on";
   var DATE_KEY = "cash-counter-date";
 
   /* ---------- sound effects ---------- */
@@ -1486,6 +1499,41 @@
     var storedSound = localStorage.getItem(SOUND_KEY);
     soundOn = storedSound === null ? true : storedSound === "1";
   } catch (e) { /* ignore */ }
+
+  /* ---------- theme background music ---------- */
+  var musicOn = true;
+  try {
+    var storedMusic = localStorage.getItem(MUSIC_ON_KEY);
+    musicOn = storedMusic === null ? true : storedMusic === "1";
+  } catch (e) { /* ignore */ }
+  var themeMusicEl = document.getElementById("themeMusic");
+  if (themeMusicEl) themeMusicEl.volume = 0.45;
+  var themeMusicPending = false;
+  function tryResumeThemeMusic() {
+    if (!themeMusicEl || !themeMusicPending) return;
+    themeMusicEl.play().then(function () { themeMusicPending = false; }).catch(function () { /* still blocked */ });
+  }
+  ["pointerdown", "touchstart", "keydown"].forEach(function (evt) {
+    document.addEventListener(evt, tryResumeThemeMusic, { passive: true });
+  });
+  function applyThemeMusic() {
+    if (!themeMusicEl) return;
+    var th = colorThemeById(activeThemeId());
+    var src = musicOn && th ? th.music : null;
+    if (!src) {
+      themeMusicEl.pause();
+      themeMusicPending = false;
+      return;
+    }
+    if (themeMusicEl.getAttribute("data-src") !== src) {
+      themeMusicEl.setAttribute("data-src", src);
+      themeMusicEl.src = src;
+    }
+    var playPromise = themeMusicEl.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.then(function () { themeMusicPending = false; }).catch(function () { themeMusicPending = true; });
+    }
+  }
 
   var audioCtx = null;
   function getAudioCtx() {
@@ -2188,7 +2236,7 @@
     { id: "lantern", name: "ลอยโคม", group: "festival", hb: 265, ha: 35, sb: .8, sa: 1.1, effect: "lantern", lunar: "loy", icon: "🏮" },
     { id: "chinesenewyear", name: "ตรุษจีน", group: "festival", hb: 4, ha: 42, sb: 1.1, sa: 1.2, effect: "chinesenewyear", lunar: "cny", icon: "🧧" },
     { id: "father", name: "วันพ่อ", group: "festival", hb: 46, ha: 50, sb: .9, sa: 1.2, effect: "father", md: [12, 3, 12, 6], icon: "👔" },
-    { id: "christmas", name: "คริสต์มาส", group: "festival", hb: 145, ha: 4, sb: .8, sa: 1.5, effect: "christmas", md: [12, 20, 12, 26], icon: "🎄" }
+    { id: "christmas", name: "คริสต์มาส", group: "festival", hb: 145, ha: 4, sb: .8, sa: 1.5, effect: "christmas", md: [12, 20, 12, 26], icon: "🎄", music: "assets/audio/christmas.mp3" }
   ];
   function colorThemeById(id) {
     for (var i = 0; i < COLOR_THEMES.length; i++) if (COLOR_THEMES[i].id === id) return COLOR_THEMES[i];
@@ -2917,6 +2965,7 @@
     var key = activeEffectKey();
     fx.start(key);
     updateFestiveBand(key);
+    applyThemeMusic();
   }
 
   var effectsSwitch = document.getElementById("effectsSwitch");
@@ -2925,6 +2974,7 @@
   var effectsModeManualBtn = document.getElementById("effectsModeManualBtn");
   var effectsPicker = document.getElementById("effectsPicker");
   var effectsAutoNote = document.getElementById("effectsAutoNote");
+  var musicSwitch = document.getElementById("musicSwitch");
 
   // Built once from COLOR_THEMES rather than hand-written in the HTML, so
   // the picker and the theme list can't drift apart.
@@ -2942,6 +2992,7 @@
 
   function updateEffectsUI() {
     effectsSwitch.checked = effectsOn;
+    if (musicSwitch) musicSwitch.checked = musicOn;
     effectsSubPanel.classList.toggle("open", effectsOn);
     effectsModeAutoBtn.classList.toggle("active", effectsMode === "auto");
     effectsModeManualBtn.classList.toggle("active", effectsMode === "manual");
@@ -2964,6 +3015,15 @@
     applyEffects();
     vibrate(10);
   });
+
+  if (musicSwitch) {
+    musicSwitch.addEventListener("change", function () {
+      musicOn = musicSwitch.checked;
+      try { localStorage.setItem(MUSIC_ON_KEY, musicOn ? "1" : "0"); } catch (e) { /* ignore */ }
+      applyThemeMusic();
+      vibrate(10);
+    });
+  }
 
   function onModeBtnClick() {
     effectsMode = this.getAttribute("data-mode");

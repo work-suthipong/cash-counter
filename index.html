@@ -1970,6 +1970,16 @@
 
     var grand = sectionTotal("float") + sectionTotal("sales");
     document.getElementById("receiptGrandTotal").textContent = fmt(grand) + " บาท";
+
+    // Counts can never go negative, so a grand total above zero means the
+    // person has actually entered at least one count. The preview card and
+    // the save/share buttons only make sense once there's something to
+    // show, so they stay hidden until then.
+    var hasCounted = grand > 0;
+    var receiptBlock = document.getElementById("receiptBlock");
+    var saveBar = document.querySelector(".save-bar");
+    if (receiptBlock) receiptBlock.style.display = hasCounted ? "" : "none";
+    if (saveBar) saveBar.style.display = hasCounted ? "" : "none";
   }
 
   function updateDateTime() {

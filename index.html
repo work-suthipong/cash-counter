@@ -1204,12 +1204,25 @@
     border-radius: 999px;
     cursor: pointer;
   }
-  .effect-chip-ic { font-size: 14px; line-height: 1; }
+  .effect-chip-ic {
+    width: 16px;
+    height: 16px;
+    border-radius: 6px;
+    flex: none;
+  }
   .effect-chip.active {
     background: var(--accent-soft);
     border-color: var(--accent);
     color: var(--accent-ink);
   }
+  .theme-group-label {
+    flex-basis: 100%;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin: 4px 0 -2px;
+  }
+  .theme-group-label:first-child { margin-top: 0; }
   .effects-auto-note {
     margin-top: 10px;
   }
@@ -1358,8 +1371,8 @@
 
       <div class="settings-row">
         <div class="settings-row-text">
-          <div class="settings-row-title">เอฟเฟคเทศกาล</div>
-          <div class="settings-row-sub">หิมะ ฝน สงกรานต์ ลอยกระทง ลอยโคม คริสต์มาส</div>
+          <div class="settings-row-title">ธีม</div>
+          <div class="settings-row-sub">เปลี่ยนสีทั้งแอปพร้อมพื้นหลัง/เอฟเฟคของธีมนั้นให้อัตโนมัติ</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="effectsSwitch">
@@ -1368,29 +1381,11 @@
       </div>
 
       <div class="settings-sub-panel" id="effectsSubPanel">
-        <div class="effects-mode-row" role="radiogroup" aria-label="โหมดเอฟเฟค">
+        <div class="effects-mode-row" role="radiogroup" aria-label="โหมดธีม">
           <button type="button" class="effects-mode-btn" id="effectsModeAutoBtn" data-mode="auto">อัตโนมัติตามเทศกาล</button>
           <button type="button" class="effects-mode-btn" id="effectsModeManualBtn" data-mode="manual">เลือกเอง</button>
         </div>
-        <div class="effects-picker" id="effectsPicker">
-          <button type="button" class="effect-chip" data-effect="none"><span class="effect-chip-ic">∅</span>ไม่มี</button>
-          <button type="button" class="effect-chip" data-effect="snow"><span class="effect-chip-ic">❄️</span>เกล็ดหิมะ</button>
-          <button type="button" class="effect-chip" data-effect="rain"><span class="effect-chip-ic">🌧️</span>ฝนตก</button>
-          <button type="button" class="effect-chip" data-effect="songkran"><span class="effect-chip-ic">💦</span>สงกรานต์</button>
-          <button type="button" class="effect-chip" data-effect="loikrathong"><span class="effect-chip-ic">🏮</span>ลอยกระทง</button>
-          <button type="button" class="effect-chip" data-effect="lantern"><span class="effect-chip-ic">🎐</span>ลอยโคม</button>
-          <button type="button" class="effect-chip" data-effect="christmas"><span class="effect-chip-ic">🎄</span>คริสต์มาส</button>
-          <button type="button" class="effect-chip" data-effect="newyear"><span class="effect-chip-ic">🎆</span>ปีใหม่</button>
-          <button type="button" class="effect-chip" data-effect="valentine"><span class="effect-chip-ic">💘</span>วาเลนไทน์</button>
-          <button type="button" class="effect-chip" data-effect="chinesenewyear"><span class="effect-chip-ic">🧧</span>ตรุษจีน</button>
-          <button type="button" class="effect-chip" data-effect="father"><span class="effect-chip-ic">👔</span>วันพ่อ</button>
-          <button type="button" class="effect-chip" data-effect="mother"><span class="effect-chip-ic">🤍</span>วันแม่</button>
-          <button type="button" class="effect-chip" data-effect="forest"><span class="effect-chip-ic">🌲</span>ป่าเขียว</button>
-          <button type="button" class="effect-chip" data-effect="halloween"><span class="effect-chip-ic">🎃</span>ฮาโลวีน</button>
-          <button type="button" class="effect-chip" data-effect="ocean"><span class="effect-chip-ic">🌊</span>ทะเล</button>
-          <button type="button" class="effect-chip" data-effect="sakura"><span class="effect-chip-ic">🌸</span>ซากุระ</button>
-          <button type="button" class="effect-chip" data-effect="sunset"><span class="effect-chip-ic">🌇</span>พระอาทิตย์ตก</button>
-        </div>
+        <div class="effects-picker" id="effectsPicker"></div>
         <div class="settings-row-sub effects-auto-note" id="effectsAutoNote"></div>
       </div>
 
@@ -2063,23 +2058,26 @@
     if (e.target === settingsModal) closeSettingsModal();
   });
 
-  // Festival-effect settings persist separately from sound/theme so they
-  // can be switched between "auto" (picked from today's date) and
-  // "manual" (the shop just wants one effect on regardless of date).
+  // Theme settings persist separately from sound/dark-mode so they can be
+  // switched between "auto" (picked from today's date) and "manual" (the
+  // shop just wants one theme on regardless of date). effectsManual holds
+  // a COLOR_THEMES id — older saved values from before themes existed
+  // stored a bare effect key instead ("none"), normalized to "classic"
+  // below since COLOR_THEMES isn't built yet at this point in the file.
   var EFFECTS_ON_KEY = "cash-counter-effects-on";
   var EFFECTS_MODE_KEY = "cash-counter-effects-mode";
   var EFFECTS_MANUAL_KEY = "cash-counter-effects-manual";
 
   var effectsOn = true;
   var effectsMode = "auto";
-  var effectsManual = "none";
+  var effectsManual = "classic";
   try {
     var storedEffectsOn = localStorage.getItem(EFFECTS_ON_KEY);
     effectsOn = storedEffectsOn === null ? true : storedEffectsOn === "1";
     var storedEffectsMode = localStorage.getItem(EFFECTS_MODE_KEY);
     if (storedEffectsMode === "auto" || storedEffectsMode === "manual") effectsMode = storedEffectsMode;
     var storedEffectsManual = localStorage.getItem(EFFECTS_MANUAL_KEY);
-    if (storedEffectsManual) effectsManual = storedEffectsManual;
+    if (storedEffectsManual) effectsManual = storedEffectsManual === "none" ? "classic" : storedEffectsManual;
   } catch (e) { /* ignore */ }
 
   // Festival artwork for the receipt card itself (background band), one
@@ -2127,29 +2125,158 @@
     var diffDays = Math.round((d.setHours(0, 0, 0, 0) - cny.setHours(0, 0, 0, 0)) / 86400000);
     return diffDays >= -1 && diffDays <= 3;
   }
+  // Loy Krathong and Yi Peng (lantern) also follow the lunar calendar;
+  // rather than compute the exact full-moon date, "sometime in November"
+  // stands in, same as before.
+  function isLoyKrathongSeason(d) { return d.getMonth() + 1 === 11; }
 
-  // Rough Gregorian-calendar windows for Thailand's main festivals, used
-  // only by "auto" mode. Loy Krathong follows the lunar calendar and
-  // moves year to year, so this uses its usual November window rather
-  // than computing the exact full-moon date.
-  function autoEffectForDate(d) {
-    var m = d.getMonth() + 1, day = d.getDate();
+  // ---------------------------------------------------------------------
+  // Color themes: one shop-wide recolor + matching background/particle
+  // effect per theme, so picking a theme is the only choice the cashier
+  // has to make (no separate effect picker). "md" is the auto-detect
+  // window [startMonth, startDay, endMonth, endDay]; themes that follow
+  // the lunar calendar use "lunar" (checked with the helpers above)
+  // instead. "effect" names the key already used by FESTIVE_BAND_SRC /
+  // the particle engine below — "none" means plain recolor, no artwork.
+  // hb/ha are the hue (0-360) the theme's brown/gold are shifted to;
+  // sb/sa scale how saturated each lands. "clean" switches to a separate
+  // neutral gray/silver formula instead of a hue shift.
+  var COLOR_THEMES = [
+    { id: "classic", name: "คลาสสิก", group: "base", effect: "none" },
+    { id: "clean", name: "คลีนไวท์", group: "base", hb: 215, ha: 215, sb: .3, sa: .8, clean: 1, effect: "none" },
+    { id: "graphite", name: "เกรย์ไฟต์", group: "base", hb: 215, ha: 210, sb: .12, sa: .25, effect: "none" },
+    { id: "mint", name: "มิ้นต์", group: "base", hb: 172, ha: 165, sb: .9, sa: .9, effect: "none" },
+    { id: "lavender", name: "ลาเวนเดอร์", group: "base", hb: 262, ha: 275, sb: .8, sa: .9, effect: "none" },
+    { id: "ocean", name: "ทะเล", group: "base", hb: 208, ha: 195, sb: .95, sa: .95, effect: "ocean" },
+    { id: "forest", name: "ป่าเขียว", group: "base", hb: 150, ha: 135, sb: .85, sa: .85, effect: "forest" },
+    { id: "sakura", name: "ซากุระ", group: "base", hb: 336, ha: 345, sb: .85, sa: 1, effect: "sakura" },
+    { id: "sunset", name: "พระอาทิตย์ตก", group: "base", hb: 12, ha: 22, sb: 1, sa: 1.15, effect: "sunset" },
+    { id: "snow", name: "เกล็ดหิมะ", group: "base", hb: 205, ha: 200, sb: .5, sa: .6, effect: "snow" },
+    { id: "rain", name: "ฝนตก", group: "base", hb: 205, ha: 200, sb: .3, sa: .35, effect: "rain" },
+    { id: "newyear", name: "ปีใหม่", group: "festival", hb: 42, ha: 46, sb: .4, sa: 1.15, effect: "newyear", md: [12, 28, 1, 3] },
+    { id: "valentine", name: "วาเลนไทน์", group: "festival", hb: 345, ha: 350, sb: .95, sa: 1.1, effect: "valentine", md: [2, 12, 2, 15] },
+    { id: "songkran", name: "สงกรานต์", group: "festival", hb: 200, ha: 186, sb: .95, sa: 1, effect: "songkran", md: [4, 11, 4, 16] },
+    { id: "mother", name: "วันแม่", group: "festival", hb: 214, ha: 200, sb: .9, sa: .9, effect: "mother", md: [8, 10, 8, 13] },
+    { id: "halloween", name: "ฮาโลวีน", group: "festival", hb: 275, ha: 24, sb: .8, sa: 1.5, effect: "halloween", md: [10, 28, 10, 31] },
+    { id: "loikrathong", name: "ลอยกระทง", group: "festival", hb: 245, ha: 38, sb: .75, sa: 1.25, effect: "loikrathong", lunar: "loy" },
+    { id: "lantern", name: "ลอยโคม", group: "festival", hb: 265, ha: 35, sb: .8, sa: 1.1, effect: "lantern", lunar: "loy" },
+    { id: "chinesenewyear", name: "ตรุษจีน", group: "festival", hb: 4, ha: 42, sb: 1.1, sa: 1.2, effect: "chinesenewyear", lunar: "cny" },
+    { id: "father", name: "วันพ่อ", group: "festival", hb: 46, ha: 50, sb: .9, sa: 1.2, effect: "father", md: [12, 3, 12, 6] },
+    { id: "christmas", name: "คริสต์มาส", group: "festival", hb: 145, ha: 4, sb: .8, sa: 1.5, effect: "christmas", md: [12, 20, 12, 26] }
+  ];
+  function colorThemeById(id) {
+    for (var i = 0; i < COLOR_THEMES.length; i++) if (COLOR_THEMES[i].id === id) return COLOR_THEMES[i];
+    return COLOR_THEMES[0];
+  }
+  function effectKeyForTheme(id) { return colorThemeById(id).effect || "none"; }
+  function inMonthDayRange(md, d) {
+    var v = (d.getMonth() + 1) * 100 + d.getDate(), a = md[0] * 100 + md[1], b = md[2] * 100 + md[3];
+    return a <= b ? (v >= a && v <= b) : (v >= a || v <= b);
+  }
+  // Auto mode: first festival theme whose window covers today wins;
+  // otherwise fall back to the plain classic look (a shop can still pick
+  // any base theme by hand in manual mode).
+  function autoThemeForDate(d) {
     if (isNearChineseNewYear(new Date(d.getTime()))) return "chinesenewyear";
-    if (m === 2 && day >= 13 && day <= 14) return "valentine";
-    if (m === 4 && day <= 16) return "songkran";
-    if (m === 11) return "loikrathong";
-    if (m === 1 && day === 1) return "newyear";
-    if (m === 12 && day >= 15) return "christmas";
-    if (m >= 6 && m <= 10) return "rain";
-    return "none";
+    for (var i = 0; i < COLOR_THEMES.length; i++) {
+      var t = COLOR_THEMES[i];
+      if (t.group !== "festival" || t.lunar) continue;
+      if (t.md && inMonthDayRange(t.md, d)) return t.id;
+    }
+    if (isLoyKrathongSeason(d)) return "loikrathong";
+    return "classic";
   }
 
   var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
+  function activeThemeId() {
+    if (!effectsOn) return "classic";
+    if (effectsMode === "manual") return colorThemeById(effectsManual).id;
+    return autoThemeForDate(new Date());
+  }
   function activeEffectKey() {
-    if (!effectsOn || reducedMotion) return "none";
-    if (effectsMode === "manual") return effectsManual;
-    return autoEffectForDate(new Date());
+    if (reducedMotion) return "none";
+    return effectKeyForTheme(activeThemeId());
+  }
+
+  // ---------------------------------------------------------------------
+  // Hue-shift recolor engine: takes the app's own brown/gold palette and
+  // retunes it to a theme's hue, keeping each color's original lightness
+  // (and, for "clean", flattening to neutral gray/silver instead). Ported
+  // from the shop's theme-color prototype so swatches and the live app
+  // use the exact same math.
+  function hex2(n) { n = Math.max(0, Math.min(255, Math.round(n))); return (n < 16 ? "0" : "") + n.toString(16); }
+  function hexToRgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function rgbToHex(rgb) { return "#" + hex2(rgb[0]) + hex2(rgb[1]) + hex2(rgb[2]); }
+  function rgb2hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
+    if (d) {
+      s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+      h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60;
+    }
+    return [h, s, l];
+  }
+  function hsl2rgb(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    if (!s) { var v = l * 255; return [v, v, v]; }
+    var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    function f(t) { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+    return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+  }
+  function txColor(hexColor, th) {
+    if (!th.hb && th.hb !== 0) return hexColor; // classic: unchanged
+    var rgb = hexToRgb(hexColor), c = rgb2hsl(rgb[0], rgb[1], rgb[2]);
+    if (th.clean) {
+      var L = c[2];
+      if (L > .8) return rgbToHex(hsl2rgb(32, L >= .96 ? .5 : Math.min(.1, c[1] * .2), L >= .96 ? L + (1 - L) * .9 : L + (1 - L) * .55));
+      if (c[1] >= .35 && L >= .45) return rgbToHex(hsl2rgb(215, .07, Math.min(.78, L * .97)));
+      return rgbToHex(hsl2rgb(215, Math.min(.08, c[1] * .15), L * .92));
+    }
+    var isAccentish = c[1] >= .35 && c[2] >= .45 && c[2] < .9, tgt = isAccentish ? th.ha : th.hb;
+    var h = tgt + (c[0] - 28) * .35, s = Math.min(1, c[1] * (isAccentish ? th.sa : th.sb));
+    return rgbToHex(hsl2rgb(h, s, c[2]));
+  }
+  // The app's own light/dark palettes (matching the :root and
+  // prefers-color-scheme/[data-theme="dark"] rules above), so a color
+  // theme recolors whichever mode is actually showing.
+  var BASE_PALETTE = {
+    light: {
+      bg: "#f3f1ec", surface: "#ffffff", "surface-sunken": "#ebe8e1",
+      ink: "#1f2420", "ink-soft": "#5c6058", line: "#ddd9cf",
+      accent: "#5c4033", "accent-soft": "#f4e6d6", "accent-ink": "#3a2210",
+      gold: "#a9762f", "gold-soft": "#f6ead2", "gold-ink": "#6e4c1c",
+      "accent-2": "#2a1a0e"
+    },
+    dark: {
+      bg: "#15181a", surface: "#1e2224", "surface-sunken": "#262b2d",
+      ink: "#eceae4", "ink-soft": "#9aa29c", line: "#343a3c",
+      accent: "#8a6a4a", "accent-soft": "#3a2a1f", "accent-ink": "#e8c98a",
+      gold: "#d4a655", "gold-soft": "#3a2f1a", "gold-ink": "#e8c98a",
+      "accent-2": "#5c4033"
+    }
+  };
+  function colorMode() {
+    var attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light" || attr === "dark") return attr;
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  function applyColorTheme(themeId) {
+    var th = colorThemeById(themeId);
+    var base = BASE_PALETTE[colorMode()];
+    var root = document.documentElement;
+    Object.keys(base).forEach(function (k) {
+      root.style.setProperty("--" + k, txColor(base[k], th));
+    });
+  }
+  // Small two-stop gradient previewing a theme's recolor on its chip,
+  // sampled from a representative brown and gold.
+  function themeSwatch(th) {
+    if (th.id === "classic") return "linear-gradient(135deg,#7a4e36,#d29a5c)";
+    if (th.clean) return "linear-gradient(135deg,#ffffff 0%,#f3f0ec 45%,#a9afb8 100%)";
+    var a = hexToRgb(txColor("#7a4e36", th)), b = hexToRgb(txColor("#d29a5c", th));
+    return "linear-gradient(135deg," + rgbToHex(a) + "," + rgbToHex(b) + ")";
   }
 
   /* ---- lightweight canvas particle engine ---- */
@@ -2754,7 +2881,13 @@
     applyFestiveBandTo(summaryEl, key);
   }
 
+  // Applying a theme means three things happen together: the shop-wide
+  // recolor, the matching festival/background artwork, and its particle
+  // effect — one picker drives all three, so there's nothing separate
+  // left to choose.
   function applyEffects() {
+    var themeId = activeThemeId();
+    applyColorTheme(themeId);
     var key = activeEffectKey();
     fx.start(key);
     updateFestiveBand(key);
@@ -2766,6 +2899,19 @@
   var effectsModeManualBtn = document.getElementById("effectsModeManualBtn");
   var effectsPicker = document.getElementById("effectsPicker");
   var effectsAutoNote = document.getElementById("effectsAutoNote");
+
+  // Built once from COLOR_THEMES rather than hand-written in the HTML, so
+  // the picker and the theme list can't drift apart.
+  (function buildThemePicker() {
+    var html = "", group = "";
+    var groupLabel = { base: "พื้นฐาน", festival: "เทศกาล" };
+    COLOR_THEMES.forEach(function (t) {
+      if (t.group !== group) { group = t.group; html += '<div class="theme-group-label">' + groupLabel[group] + "</div>"; }
+      html += '<button type="button" class="effect-chip" data-theme="' + t.id + '">' +
+        '<span class="effect-chip-ic" style="background:' + themeSwatch(t) + '"></span>' + t.name + "</button>";
+    });
+    effectsPicker.innerHTML = html;
+  })();
   var effectChips = effectsPicker.querySelectorAll(".effect-chip");
 
   function updateEffectsUI() {
@@ -2775,11 +2921,11 @@
     effectsModeManualBtn.classList.toggle("active", effectsMode === "manual");
     effectsPicker.classList.toggle("open", effectsMode === "manual");
     for (var i = 0; i < effectChips.length; i++) {
-      effectChips[i].classList.toggle("active", effectChips[i].getAttribute("data-effect") === effectsManual);
+      effectChips[i].classList.toggle("active", effectChips[i].getAttribute("data-theme") === effectsManual);
     }
     if (effectsMode === "auto") {
-      var todayKey = autoEffectForDate(new Date());
-      effectsAutoNote.textContent = todayKey === "none" ? "วันนี้ไม่มีเทศกาล" : ("วันนี้: " + EFFECT_LABELS[todayKey]);
+      var todayId = autoThemeForDate(new Date());
+      effectsAutoNote.textContent = todayId === "classic" ? "วันนี้ไม่มีเทศกาล" : ("วันนี้: " + colorThemeById(todayId).name);
     } else {
       effectsAutoNote.textContent = "";
     }
@@ -2805,7 +2951,7 @@
 
   for (var ci = 0; ci < effectChips.length; ci++) {
     effectChips[ci].addEventListener("click", function () {
-      effectsManual = this.getAttribute("data-effect");
+      effectsManual = this.getAttribute("data-theme");
       try { localStorage.setItem(EFFECTS_MANUAL_KEY, effectsManual); } catch (e) { /* ignore */ }
       updateEffectsUI();
       applyEffects();
@@ -2815,6 +2961,16 @@
 
   updateEffectsUI();
   applyEffects();
+
+  // A color theme recolors whichever light/dark mode is showing, so it
+  // needs to be reapplied whenever that mode changes — both the explicit
+  // toggle and, for "system" mode, the OS flipping underneath it live.
+  var origThemeToggleApply = applyTheme;
+  applyTheme = function () { origThemeToggleApply(); applyEffects(); };
+  if (window.matchMedia) {
+    var darkModeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    if (darkModeQuery.addEventListener) darkModeQuery.addEventListener("change", applyEffects);
+  }
 
   /* ---------- shift selector ---------- */
 

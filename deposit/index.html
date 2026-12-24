@@ -120,7 +120,7 @@ const $=i=>document.getElementById(i);
 const FONT='Sarabun',IMGFONT='Prompt';
 const logo=new Image();logo.src=document.querySelector('header .lg img').src;
 let imgs=[]; // {bmp,file,url}
-let saved=false,outBlob=null,outUrl=null,timer=0,confirmed=false,sampler=null,dl=null,readCtl=null;
+let saved=false,outBlob=null,outUrl=null,timer=0,confirmed=false,dl=null,readCtl=null;
 
 try{const b=localStorage.getItem('dep_branch');if(b)$('branch').value=b}catch(e){}
 
@@ -153,8 +153,7 @@ function syncText(){
   const ok=confirmed&&outBlob&&ready(),open=$('ov').classList.contains('on');
   $('acts').hidden=!ok;
   $('out').hidden=!(ok&&!saved&&!open);
-  $('readBtn').disabled=!(sampler&&imgs.length);
-  $('readBtn').hidden=!window.claude;
+  $('readBtn').disabled=!imgs.length;
 }
 
 /* popup */
@@ -193,20 +192,30 @@ $('files').addEventListener('change',async e=>{
   if(added){confirmed=false;saved=false;schedule();readReceipt()}
 });
 
-/* read receipt with Claude */
+/* read receipt with Gemini, via a Cloudflare Worker that holds the API key */
+const WORKER_URL='https://REPLACE-ME.workers.dev/';
 const PROMPT=`รูปต่อไปนี้มีใบรับฝากชำระ (Counter Service / 7-Eleven) ของกาแฟพันธุ์ไทยอยู่หนึ่งใบ รูปอื่นอาจเป็นเงินสดหรือใบบันทึก ให้ดูเฉพาะใบรับฝากชำระ
 อ่าน:
 - บรรทัดที่ขึ้นต้นด้วย * เช่น "*009042 18/12/69 2 18:24 18999 ..." -> วันที่ (วว/ดด/ปป พ.ศ.) และเวลา (ชช:นน)
 - ยอดชำระ (ตัวเลขใหญ่)
 ตอบเป็น JSON อย่างเดียว: {"date":"18/12/69","time":"18:24","amount":4740}
 ถ้าไม่พบใบรับฝากชำระ ตอบ {"date":null,"time":null,"amount":null}`;
+function fileToB64(f){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(String(r.result).split(',')[1]);
+    r.onerror=rej;
+    r.readAsDataURL(f);
+  });
+}
 async function readReceipt(){
   if(!imgs.length)return;
-  if(!sampler){show('stEdit');return}
   readCtl?.abort();const ctl=readCtl=new AbortController();
   show('stLoad');
   try{
-    const r=await sampler.json(PROMPT,{images:imgs.map(m=>m.file),signal:ctl.signal});
+    const images=await Promise.all(imgs.map(async m=>({mimeType:m.file.type||'image/jpeg',data:await fileToB64(m.file)})));
+    const res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images,prompt:PROMPT}),signal:ctl.signal});
+    const r=await res.json();
     if(ctl!==readCtl)return;
     let okD=false,okA=false;
     const dm=String(r?.date??'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
@@ -343,7 +352,6 @@ $('clear').addEventListener('click',()=>{
 });
 
 (async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
-(async()=>{try{sampler=await window.claude?.use?.('sample');syncText()}catch(e){}})();
 
 schedule();
 }

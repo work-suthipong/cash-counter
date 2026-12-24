@@ -23,7 +23,9 @@ button,input{font:inherit;color:inherit}
 header{background:var(--brand);color:#fff;padding:14px 16px}
 header div{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
 header .lg{display:grid;place-items:center;flex:none}
-header .lg img{width:58px;height:58px;border-radius:14px}
+header .lg img{width:58px;height:58px}
+header .back{margin-left:auto;display:grid;place-items:center;width:38px;height:38px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;flex:none}
+header .back svg{width:20px;height:20px}
 body:not(.has) .after{display:none}
 .after{display:grid;gap:14px}
 h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.05;font-weight:700}
@@ -55,7 +57,7 @@ input[type=text],input[type=date],input[type=time],input[type=number]{width:100%
 .out img{width:100%;height:auto;display:block}
 .out p{color:var(--mute);margin:24px}
 </style>
-<header><div><span class="lg"><img src="../cash-counter/icon-512.png" alt="พันธุ์ไทย"></span><h1>ฝากเงินรายวัน</h1></div></header>
+<header><div><span class="lg"><img src="../cash-counter/icon-512.png" alt="พันธุ์ไทย"></span><h1>ฝากเงินรายวัน</h1><a class="back" href="../" aria-label="กลับเมนูหลัก" title="กลับเมนูหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a></div></header>
 <main>
 <section class="panel">
 <label class="pick">+ เลือกรูป (1–3 รูป)<input id="files" type="file" accept="image/*" multiple></label>

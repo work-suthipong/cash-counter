@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ฝากเงินรายวัน</title>
+<meta name="claude:search" content="A daily cash-deposit photo labeler: pick one to three photos of a deposit slip, cash or log sheet; the page reads the receipt date, time and amount from the photo, shows them in a popup to confirm or edit, then lays the photos side by side under a white header with a small brand logo, the branch, the deposit date and the amount. The finished JPEG can be shared or saved. Also known as a receipt photo collage or deposit slip stamp tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110e);--ink:light-dark(#1c1410,#f3ece6);--mute:light-dark(#6f625a,#b3a69c);--line:light-dark(#e6ddd6,#3a2f29);--field:light-dark(#faf7f4,#211a16);--card:light-dark(#ffffff,#1d1612);--brand:#3a1a12;--acc:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--brand);color:#fff;padding:14px 16px}
+header div{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
+header .lg{display:grid;place-items:center;flex:none}
+header .lg img{width:58px;height:auto;filter:brightness(0) invert(1)}
+body:not(.has) .after{display:none}
+.after{display:grid;gap:14px}
+h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.05;font-weight:700}
+main{max-width:640px;margin:auto;padding:16px}
+.panel{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input[type=text],input[type=date],input[type=time],input[type=number]{width:100%;min-height:46px;padding:8px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pick{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--line);border-radius:12px;font-weight:600;cursor:pointer}
+.pick input{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.thumbs:empty{display:none}
+.th{position:relative;border-radius:10px;overflow:hidden;background:var(--field);aspect-ratio:3/4}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th nav{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:rgba(0,0,0,.55)}
+.th button{background:none;border:0;color:#fff;min-width:44px;min-height:40px;font-size:18px;cursor:pointer}
+.th button:disabled{opacity:.3}
+.sum{display:grid;gap:2px;padding:12px 14px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
+.sum div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sum span{color:var(--mute);font-size:14px}
+.sum b{font-size:20px}
+.btn{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-weight:700;cursor:pointer;padding:0 16px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+#msg{min-height:1.4em;color:var(--mute);font-size:14px;margin:0}
+.out{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.out[hidden],#acts[hidden],.btn[hidden]{display:none}
+.out img{width:100%;height:auto;display:block}
+.out p{color:var(--mute);margin:24px}
+</style>
+<header><div><span class="lg"><img src="../cash-counter/icon-512.png" alt="พันธุ์ไทย"></span><h1>ฝากเงินรายวัน</h1></div></header>
+<main>
+<section class="panel">
+<label class="pick">+ เลือกรูป (1–3 รูป)<input id="files" type="file" accept="image/*" multiple></label>
+<div class="thumbs" id="thumbs"></div>
+<div class="after">
+<div class="btns"><button class="btn" id="editBtn" type="button">แก้ไข</button><button class="btn" id="readBtn" type="button" disabled>อ่านใหม่</button></div>
+<p id="msg"></p>
+<div class="out" id="out" hidden></div>
+<div class="btns" id="acts" hidden><button class="btn pri" id="shareBtn" type="button">แชร์</button><button class="btn pri" id="saveBtn" type="button">บันทึก</button></div>
+<button class="btn" id="clear" type="button">ล้าง</button>
+</div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,6,4,.6);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
+.ov.on{display:flex}
+@media(min-width:600px){.ov{align-items:center}}
+.dlg{width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border-radius:18px;padding:20px;display:grid;gap:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(16px) scale(.98);opacity:0}}
+.dlg h2{margin:0;font-size:20px}
+.big{display:grid;gap:10px}
+.big div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;border-radius:12px;background:var(--field)}
+.big span{color:var(--mute);font-size:14px}
+.big b{font-size:28px;line-height:1.1}
+.small{color:var(--mute);font-size:14px;margin:0}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);margin:8px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dlg .prev{border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.dlg .prev img{width:100%;display:block}
+.st{display:none;gap:16px}
+.st.on{display:grid}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+<div class="dlg">
+<h2 id="dTitle">ยอดฝาก</h2>
+<div class="st" id="stLoad"><div class="spin"></div><p class="small" style="text-align:center">กำลังอ่านใบเสร็จ…</p><button class="btn" id="manualBtn" type="button">กรอกเอง</button></div>
+<div class="st" id="stReview">
+<div class="big"><div><span>ยอดของวันที่</span><b id="rDep">–</b></div><div><span>ยอดฝาก</span><b id="rAmt">–</b></div></div>
+<p class="small" id="rRec"></p>
+<div class="btns"><button class="btn" id="toEdit" type="button">แก้ไข</button><button class="btn pri" id="okReview" type="button">ยืนยัน</button></div>
+</div>
+<div class="st" id="stEdit">
+<label>สาขา<input id="branch" type="text" value="สาขาถนนเทศบาล 3 (บ่อไร่)"></label>
+<div class="row"><label>วันที่ในใบเสร็จ<input id="rdate" type="date"></label><label>เวลาในใบเสร็จ<input id="rtime" type="time"></label></div>
+<div class="big"><div><span>ยอดของวันที่</span><b id="eDep">–</b></div></div>
+<label>ยอดฝาก (บาท)<input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></label>
+<button class="btn pri" id="okEdit" type="button">ยืนยัน</button>
+</div>
+<div class="st" id="stDone">
+<div class="prev" id="dPrev"></div>
+<div class="btns"><button class="btn pri" id="dShare" type="button">แชร์</button><button class="btn pri" id="dSave" type="button">บันทึก</button></div>
+<button class="btn" id="dClose" type="button">ปิด</button>
+<p class="small" id="dMsg" style="text-align:center"></p>
+</div>
+</div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const FONT='Sarabun',IMGFONT='Prompt';
+const logo=new Image();logo.src=document.querySelector('header .lg img').src;
+let imgs=[]; // {bmp,file,url}
+let saved=false,outBlob=null,outUrl=null,timer=0,confirmed=false,sampler=null,dl=null,readCtl=null;
+
+try{const b=localStorage.getItem('dep_branch');if(b)$('branch').value=b}catch(e){}
+
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+$('rdate').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+$('rtime').value=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+function depDate(){
+  const d=$('rdate').value,t=$('rtime').value;
+  if(!d)return null;
+  const [y,m,dd]=d.split('-').map(Number);
+  const dt=new Date(y,m-1,dd);
+  const h=t?Number(t.split(':')[0]):18;
+  if(h<18)dt.setDate(dt.getDate()-1);
+  return dt;
+}
+const th=dt=>`${pad(dt.getDate())}/${pad(dt.getMonth()+1)}/${pad((dt.getFullYear()+543)%100)}`;
+const money=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const amtVal=()=>$('amount').value;
+const ready=()=>imgs.length&&depDate()&&amtVal()!=='';
+const fileName=()=>{const d=depDate();return `ฝากเงิน ${pad(d.getDate())}-${pad(d.getMonth()+1)}-${pad((d.getFullYear()+543)%100)}.jpg`};
+
+function syncText(){
+  const dd=depDate(),a=amtVal();
+  const ds=dd?th(dd):'–',as=a===''?'–':money(a)+' บาท';
+    $('rDep').textContent=ds;$('rAmt').textContent=as;$('eDep').textContent=ds;
+  const rd=$('rdate').value;
+  $('rRec').textContent=rd?`ใบเสร็จ ${rd.split('-').reverse().join('/')} ${$('rtime').value||''}`:'';
+  const ok=confirmed&&outBlob&&ready(),open=$('ov').classList.contains('on');
+  $('acts').hidden=!ok;
+  $('out').hidden=!(ok&&!saved&&!open);
+  $('readBtn').disabled=!(sampler&&imgs.length);
+  $('readBtn').hidden=!window.claude;
+}
+
+/* popup */
+function show(st){
+  for(const s of['stLoad','stReview','stEdit','stDone'])$(s).classList.toggle('on',s===st);
+  $('dTitle').textContent=st==='stDone'?'พร้อมแชร์':'ยอดฝาก';
+  $('ov').classList.add('on');
+  if(st==='stEdit')setTimeout(()=>$('amount').focus(),50);
+}
+const hide=()=>{$('ov').classList.remove('on');syncText()};
+$('ov').addEventListener('click',e=>{if(e.target===$('ov')&&!$('stLoad').classList.contains('on'))hide()});
+addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+
+/* thumbs */
+function renderThumbs(){
+  document.body.classList.toggle('has',imgs.length>0);
+  $('thumbs').innerHTML=imgs.map((m,i)=>`<div class="th"><img src="${m.url}" alt="รูปที่ ${i+1}"><nav><button data-a="l" data-i="${i}" ${i?'':'disabled'} aria-label="เลื่อนซ้าย">‹</button><button data-a="x" data-i="${i}" aria-label="ลบ">✕</button><button data-a="r" data-i="${i}" ${i<imgs.length-1?'':'disabled'} aria-label="เลื่อนขวา">›</button></nav></div>`).join('');
+}
+$('thumbs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i,a=b.dataset.a;
+  if(a==='x'){URL.revokeObjectURL(imgs[i].url);imgs[i].bmp.close?.();imgs.splice(i,1)}
+  else{const j=a==='l'?i-1:i+1;[imgs[i],imgs[j]]=[imgs[j],imgs[i]]}
+  renderThumbs();schedule();
+});
+
+$('files').addEventListener('change',async e=>{
+  const fs=[...e.target.files];e.target.value='';
+  let added=0;
+  for(const f of fs){
+    if(imgs.length>=3){$('msg').textContent='ได้สูงสุด 3 รูป';break}
+    try{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});imgs.push({bmp,file:f,url:URL.createObjectURL(f)});added++}
+    catch(err){$('msg').textContent='เปิดรูปไม่ได้'}
+  }
+  renderThumbs();
+  if(added){confirmed=false;saved=false;schedule();readReceipt()}
+});
+
+/* read receipt with Claude */
+const PROMPT=`รูปต่อไปนี้มีใบรับฝากชำระ (Counter Service / 7-Eleven) ของกาแฟพันธุ์ไทยอยู่หนึ่งใบ รูปอื่นอาจเป็นเงินสดหรือใบบันทึก ให้ดูเฉพาะใบรับฝากชำระ
+อ่าน:
+- บรรทัดที่ขึ้นต้นด้วย * เช่น "*009042 18/12/69 2 18:24 18999 ..." -> วันที่ (วว/ดด/ปป พ.ศ.) และเวลา (ชช:นน)
+- ยอดชำระ (ตัวเลขใหญ่)
+ตอบเป็น JSON อย่างเดียว: {"date":"18/12/69","time":"18:24","amount":4740}
+ถ้าไม่พบใบรับฝากชำระ ตอบ {"date":null,"time":null,"amount":null}`;
+async function readReceipt(){
+  if(!imgs.length)return;
+  if(!sampler){show('stEdit');return}
+  readCtl?.abort();const ctl=readCtl=new AbortController();
+  show('stLoad');
+  try{
+    const r=await sampler.json(PROMPT,{images:imgs.map(m=>m.file),signal:ctl.signal});
+    if(ctl!==readCtl)return;
+    let okD=false,okA=false;
+    const dm=String(r?.date??'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if(dm){let y=+dm[3];y=y<100?2500+y-543:y>2400?y-543:y;$('rdate').value=`${y}-${pad(+dm[2])}-${pad(+dm[1])}`;okD=true}
+    const tm=String(r?.time??'').match(/^(\d{1,2})[:.](\d{2})$/);
+    if(tm)$('rtime').value=`${pad(+tm[1])}:${tm[2]}`;
+    const a=Number(String(r?.amount??'').replace(/,/g,''));
+    if(r?.amount!=null&&isFinite(a)&&a>0){$('amount').value=a.toFixed(2);okA=true}
+    schedule();syncText();
+    show(okD&&okA&&tm?'stReview':'stEdit');
+  }catch(e){
+    if(ctl!==readCtl||e?.code==='cancelled')return;
+    show('stEdit');
+  }finally{if(ctl===readCtl)readCtl=null}
+}
+$('manualBtn').addEventListener('click',()=>{readCtl?.abort();readCtl=null;show('stEdit')});
+$('toEdit').addEventListener('click',()=>show('stEdit'));
+$('editBtn').addEventListener('click',()=>show('stEdit'));
+$('readBtn').addEventListener('click',readReceipt);
+
+async function confirm(){
+  if(!ready()){$('amount').focus();return}
+  confirmed=true;
+  await draw();
+  $('dPrev').textContent='';
+  if(outUrl){const im=new Image();im.src=outUrl;im.alt='รูปที่จะแชร์';$('dPrev').append(im)}
+  $('dMsg').textContent='';
+  show('stDone');syncText();
+}
+$('okReview').addEventListener('click',confirm);
+$('okEdit').addEventListener('click',confirm);
+$('dClose').addEventListener('click',hide);
+
+/* draw */
+function fitFont(ctx,txt,maxw,size){
+  while(size>16){ctx.font=`700 ${size}px ${FONT}`;if(ctx.measureText(txt).width<=maxw)break;size-=2}
+  return size;
+}
+async function draw(){
+  syncText();
+  if(!imgs.length){showEmpty();return}
+  await document.fonts.load(`600 60px ${IMGFONT}`,'ฝากเงิน');
+  if(!logo.complete)await new Promise(r=>{logo.onload=logo.onerror=r});
+  const dd=depDate(),amt=amtVal();
+  const n=imgs.length,gap=n>1?20:0;
+  const L1=`ฝากเงิน ${$('branch').value.trim()} วันที่ : ${dd?th(dd):'–'}`;
+  const L2=`ยอดฝาก : ${amt===''?'–':money(amt)} บาท`;
+  const lr=logo.naturalWidth/logo.naturalHeight||1.2;
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  const F=s=>`600 ${s}px ${IMGFONT}`;
+  function layout(H){
+    const ws=imgs.map(m=>Math.round(m.bmp.width*H/m.bmp.height));
+    const W=ws.reduce((a,b)=>a+b,0)+gap*(n-1);
+    const P=Math.round(W*(n>1?0.02:0.03));
+    let size=Math.round((n>1?H:W)*0.045);
+    for(;size>16;size-=2){x.font=F(size);if(P+size*3.3+size*0.6+x.measureText(L1).width+P<=W)break}
+    size=Math.max(16,size);
+    return {H,ws,W,P,size,band:Math.round(size*4.1)};
+  }
+  let o=layout(Math.min(...imgs.map(m=>m.bmp.height)));
+  for(let k=0;k<6;k++){
+    const f=Math.min(1,6000/o.W,Math.sqrt(9e6/(o.W*(o.H+o.band))));
+    if(f>=1)break;
+    o=layout(Math.floor(o.H*f*0.995));
+  }
+  const {H,ws,W,P,size,band}=o;
+  c.width=W;c.height=H+band;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H+band);
+  let px=0;imgs.forEach((m,i)=>{x.drawImage(m.bmp,px,band,ws[i],H);px+=ws[i]+gap});
+  const lh=Math.round(size*3.3),dw=Math.round(lh*0.79),dh=Math.round(dw/lr);
+  if(logo.naturalWidth)x.drawImage(logo,P+Math.round((lh-dw)/2),Math.round((band-dh)/2),dw,dh);
+  const tx=P+lh+Math.round(size*0.6),ls=size*1.4,mid=band/2;
+  x.fillStyle='#3a1a12';x.textBaseline='middle';x.textAlign='left';x.font=F(size);
+  x.fillText(L1,tx,mid-ls/2);x.fillText(L2,tx,mid+ls/2);
+  const rd=$('rdate').value,rt=$('rtime').value;
+  if(rd){
+    const [yy,mm,dy]=rd.split('-').map(Number);
+    const tag=`วันที่/เวลา ที่ทำรายการ : ${pad(dy)}/${pad(mm)}/${pad((yy+543)%100)}${rt?'\u00a0\u00a0\u00a0'+rt:''}`;
+    const fs=Math.max(12,Math.round(size/3)),m=Math.round(fs*0.8);
+    x.font=F(fs);
+    const tw=Math.ceil(x.measureText(tag).width),bh=Math.round(fs*1.3);
+    const by=H+band-m-bh;
+    let lum=255;
+    try{const d=x.getImageData(m,by,Math.max(1,Math.min(tw,W-m)),bh).data;let t=0,k=0;for(let i=0;i<d.length;i+=16){t+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];k++}lum=t/k}catch(e){}
+    const light=lum>150;
+    x.textAlign='left';x.textBaseline='middle';x.lineJoin='round';
+    x.lineWidth=Math.max(2,fs*0.22);
+    x.strokeStyle=light?'rgba(255,255,255,.9)':'rgba(0,0,0,.75)';
+    x.fillStyle=light?'#3a1a12':'#ffffff';
+    x.strokeText(tag,m,by+bh/2);x.fillText(tag,m,by+bh/2);
+  }
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.93));
+  if(outUrl)URL.revokeObjectURL(outUrl);
+  outBlob=blob;outUrl=URL.createObjectURL(blob);
+  const out=$('out');out.textContent='';
+  const im=new Image();im.src=outUrl;im.alt='ตัวอย่าง';out.append(im);
+  syncText();
+}
+function showEmpty(){
+  outBlob=null;confirmed=false;
+  const out=$('out');out.textContent='';const p=document.createElement('p');p.textContent='ยังไม่มีรูป';out.append(p);
+  syncText();
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(()=>draw().catch(()=>{$('msg').textContent='สร้างรูปไม่ได้'}),150)}
+
+for(const id of['branch','rdate','rtime','amount'])$(id).addEventListener('input',()=>{schedule();syncText()});
+$('branch').addEventListener('change',()=>{try{localStorage.setItem('dep_branch',$('branch').value)}catch(e){}});
+
+/* share / save */
+async function save(msgEl){
+  if(!outBlob)return;
+  if(!dl&&!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=fileName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msgEl.textContent='บันทึกแล้ว';return true}
+  if(!dl){msgEl.textContent='กดค้างที่รูปเพื่อบันทึก';return}
+  try{await dl.save({filename:fileName(),data:outBlob});msgEl.textContent='บันทึกแล้ว';return true}
+  catch(e){msgEl.textContent=e?.code==='declined'?'':(e?.code==='rate_limited')?'ลองอีกครั้ง':'กดค้างที่รูปเพื่อบันทึก'}
+}
+async function share(msgEl){
+  if(!outBlob)return;
+  try{
+    const f=new File([outBlob],fileName(),{type:'image/jpeg'});
+    if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
+  }catch(e){if(e?.name==='AbortError')return}
+  await save(msgEl);
+}
+$('dShare').addEventListener('click',()=>share($('dMsg')));
+$('dSave').addEventListener('click',async()=>{if(await save($('dMsg')))saved=true});
+$('shareBtn').addEventListener('click',()=>share($('msg')));
+$('saveBtn').addEventListener('click',()=>save($('msg')));
+
+$('clear').addEventListener('click',()=>{
+  readCtl?.abort();readCtl=null;
+  imgs.forEach(m=>{URL.revokeObjectURL(m.url);m.bmp.close?.()});imgs=[];
+  $('amount').value='';$('msg').textContent='';confirmed=false;saved=false;renderThumbs();schedule();
+});
+
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+(async()=>{try{sampler=await window.claude?.use?.('sample');syncText()}catch(e){}})();
+
+schedule();
+}
+</script>
+</body>
+</html>

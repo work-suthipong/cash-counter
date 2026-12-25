@@ -4,17 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ฝากเงินรายวัน</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17406D">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="A daily cash-deposit photo labeler: pick one to three photos of a deposit slip, cash or log sheet; the page reads the receipt date, time and amount from the photo, shows them in a popup to confirm or edit, then lays the photos side by side under a white header with a small brand logo, the branch, the deposit date and the amount. The finished JPEG can be shared or saved. Also known as a receipt photo collage or deposit slip stamp tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@600&family=Sarabun:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110e);--ink:light-dark(#1c1410,#f3ece6);--mute:light-dark(#6f625a,#b3a69c);--line:light-dark(#e6ddd6,#3a2f29);--field:light-dark(#faf7f4,#211a16);--card:light-dark(#ffffff,#1d1612);--brand:#3a1a12;--acc:#c8102e}
+:root{color-scheme:light dark;--bg:light-dark(#f3f7fb,#08131f);--ink:light-dark(#0d2640,#eef4fa);--mute:light-dark(#54687c,#a5b8ca);--line:light-dark(#d0dce8,#284663);--field:light-dark(#ffffff,#16304b);--card:light-dark(#f3f7fb,#10243a);--brand:#17406D;--acc:#F2A33A;--on-acc:#0d2640;--focus:light-dark(#c77712,#F2A33A)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+input:focus-visible{outline:none;border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(242,163,58,.28)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -23,18 +29,22 @@ button,input{font:inherit;color:inherit}
 header{background:var(--brand);color:#fff;padding:14px 16px}
 header div{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
 header .lg{display:grid;place-items:center;flex:none}
-header .lg img{width:58px;height:58px}
+header .lg img{width:72px;height:72px;margin:-10px -14px -10px -18px;display:block}
 header .back{margin-left:auto;display:grid;place-items:center;width:38px;height:38px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;flex:none}
 header .back svg{width:20px;height:20px}
 body:not(.has) .after{display:none}
 .after{display:grid;gap:14px}
 h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.05;font-weight:700}
-main{max-width:640px;margin:auto;padding:16px}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:16px}
+.powered{margin:0;text-align:center;font:500 13px/1.4 "Space Grotesk",sans-serif;color:var(--mute)}
+.powered b{font-weight:700;color:var(--ink)}
+.powered{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .panel{display:grid;gap:14px}
 label{display:grid;gap:4px;font-weight:600;font-size:15px}
 input[type=text],input[type=date],input[type=time],input[type=number]{width:100%;min-height:46px;padding:8px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.pick{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--line);border-radius:12px;font-weight:600;cursor:pointer}
+.pick{display:flex;align-items:center;justify-content:center;min-height:72px;border:2px dashed var(--acc);border-radius:16px;background:var(--field);font-weight:600;cursor:pointer}
 .pick input{display:none}
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .thumbs:empty{display:none}
@@ -48,8 +58,14 @@ input[type=text],input[type=date],input[type=time],input[type=number]{width:100%
 .sum span{color:var(--mute);font-size:14px}
 .sum b{font-size:20px}
 .btn{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-weight:700;cursor:pointer;padding:0 16px}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .btn:disabled{opacity:.4;cursor:default}
+.btn,.pick,.back,.th button{user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .2s cubic-bezier(.34,1.56,.64,1),filter .15s ease}
+.btn:not(:disabled):active,.pick:active{transform:scale(.96);filter:brightness(.94)}
+header .back:active{transform:scale(.88) rotate(-6deg)}
+.th button:not(:disabled):active{transform:scale(.8)}
+.tap{animation:tap .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tap{0%{transform:scale(.93)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 #msg{min-height:1.4em;color:var(--mute);font-size:14px;margin:0}
 .out{border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -57,7 +73,7 @@ input[type=text],input[type=date],input[type=time],input[type=number]{width:100%
 .out img{width:100%;height:auto;display:block}
 .out p{color:var(--mute);margin:24px}
 </style>
-<header><div><span class="lg"><img src="../cash-counter/icon-512-white.png" alt="พันธุ์ไทย"></span><h1>ฝากเงินรายวัน</h1><a class="back" href="../" aria-label="กลับเมนูหลัก" title="กลับเมนูหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a></div></header>
+<header><div><span class="lg"><img src="icon-192.png" alt=""></span><h1>ฝากเงินรายวัน</h1><a class="back" href="../" aria-label="กลับเมนูหลัก" title="กลับเมนูหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a></div></header>
 <main>
 <section class="panel">
 <label class="pick">+ เลือกรูป (1–3 รูป)<input id="files" type="file" accept="image/*" multiple></label>
@@ -71,9 +87,10 @@ input[type=text],input[type=date],input[type=time],input[type=number]{width:100%
 </div>
 </section>
 </main>
+<p class="powered">Powered by <b>Windsor911</b></p>
 
 <style>
-.ov{position:fixed;inset:0;background:rgba(10,6,4,.6);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
+.ov{position:fixed;inset:0;background:rgba(4,12,22,.62);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
 .ov.on{display:flex}
 @media(min-width:600px){.ov{align-items:center}}
 .dlg{width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border-radius:18px;padding:20px;display:grid;gap:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .18s ease-out}
@@ -120,7 +137,7 @@ input[type=text],input[type=date],input[type=time],input[type=number]{width:100%
 {
 const $=i=>document.getElementById(i);
 const FONT='Sarabun',IMGFONT='Prompt';
-const logo=new Image();logo.src=document.querySelector('header .lg img').src;
+const logo=new Image();logo.src='../cash-counter/icon-512-white.png';
 let imgs=[]; // {bmp,file,url}
 let saved=false,outBlob=null,outUrl=null,timer=0,confirmed=false,dl=null,readCtl=null;
 
@@ -157,6 +174,15 @@ function syncText(){
   $('out').hidden=!(ok&&!saved&&!open);
   $('readBtn').disabled=!imgs.length;
 }
+
+/* tap feedback */
+document.addEventListener('click',e=>{
+  if(e.target.matches('input'))return;
+  const b=e.target.closest('.btn,.pick,.back,.th button');if(!b)return;
+  navigator.vibrate?.(10);
+  b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');
+},true);
+document.addEventListener('animationend',e=>{if(e.animationName==='tap')e.target.classList.remove('tap')});
 
 /* popup */
 function show(st){
@@ -288,7 +314,11 @@ async function draw(){
   x.fillStyle='#fff';x.fillRect(0,0,W,H+band);
   let px=0;imgs.forEach((m,i)=>{x.drawImage(m.bmp,px,band,ws[i],H);px+=ws[i]+gap});
   const lh=Math.round(size*3.3),dw=Math.round(lh*0.79),dh=Math.round(dw/lr);
-  if(logo.naturalWidth)x.drawImage(logo,P+Math.round((lh-dw)/2),Math.round((band-dh)/2),dw,dh);
+  if(logo.naturalWidth){
+    const lc=document.createElement('canvas'),lx=lc.getContext('2d');lc.width=logo.naturalWidth;lc.height=logo.naturalHeight;
+    lx.drawImage(logo,0,0);lx.globalCompositeOperation='source-in';lx.fillStyle='#3a1a12';lx.fillRect(0,0,lc.width,lc.height);
+    x.drawImage(lc,P+Math.round((lh-dw)/2),Math.round((band-dh)/2),dw,dh);
+  }
   const tx=P+lh+Math.round(size*0.6),ls=size*1.4,mid=band/2;
   x.fillStyle='#3a1a12';x.textBaseline='middle';x.textAlign='left';x.font=F(size);
   x.fillText(L1,tx,mid-ls/2);x.fillText(L2,tx,mid+ls/2);

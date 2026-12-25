@@ -2,41 +2,58 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>พันธุ์ไทย</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MINI APP SUPPORT FOR N661</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="cash-counter/icon-192.png">
-<link rel="apple-touch-icon" href="cash-counter/icon-180.png">
+<meta name="theme-color" content="#F2A33A">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;800&family=Prompt:wght@600&family=Sarabun:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110e);--ink:light-dark(#1c1410,#f3ece6);--mute:light-dark(#6f625a,#b3a69c);--line:light-dark(#e6ddd6,#3a2f29);--field:light-dark(#faf7f4,#211a16);--card:light-dark(#ffffff,#1d1612);--brand:#3a1a12;--acc:#c8102e}
+:root{color-scheme:light dark;--amber:#F2A33A;--brown:#3A140B;--sheet:light-dark(#ffffff,#1a0a06)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--brand);color:#fff;padding:28px 16px 32px}
-header div{max-width:440px;margin:auto;display:grid;justify-items:center;gap:10px;text-align:center}
-header img{width:72px;height:72px}
-header h1{margin:0;font:600 26px Prompt,Sarabun,sans-serif;letter-spacing:.2px}
-header p{margin:0;color:rgba(255,255,255,.72);font-size:14px}
-main{max-width:440px;margin:-18px auto 0;padding:0 16px 32px;display:grid;gap:12px}
-a.app{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px -10px rgba(58,26,18,.35);text-decoration:none;color:inherit}
-a.app:active{transform:scale(.98)}
-a.app .ic{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px}
-a.app:nth-of-type(1) .ic{background:#fdecea;color:var(--acc)}
-a.app:nth-of-type(2) .ic{background:#fdf3e9;color:#b9631f}
-a.app .tx{display:grid;gap:2px;min-width:0}
-a.app b{font-size:17px}
-a.app span{color:var(--mute);font-size:13px}
-a.app .go{flex:none;color:var(--mute);font-size:20px}
+html{background:var(--sheet)}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--amber);color:var(--brown);font:16px/1.5 Sarabun,"Noto Sans Thai",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;flex-direction:column;align-items:center;gap:16px;padding:calc(36px + env(safe-area-inset-top)) 20px 28px;text-align:center}
+.mark{width:92px;height:auto;display:block;overflow:visible}
+.mark rect{transform-box:fill-box;transform-origin:50% 100%;animation:steam 2.4s ease-in-out infinite}
+.mark rect:nth-of-type(2){animation-delay:.3s}
+.mark rect:nth-of-type(3){animation-delay:.6s}
+@keyframes steam{50%{transform:translateY(-10px) scaleY(1.4)}}
+h1{margin:0;font:800 34px/1 Lexend,sans-serif;letter-spacing:-.035em}
+h1 span{display:block;margin-top:8px;font-weight:600;font-size:15px;line-height:1.2;letter-spacing:.01em}
+main{flex:1;display:flex;flex-direction:column;background:var(--sheet);border-radius:32px 32px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+nav{width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:228px;padding:20px 10px;border-radius:28px;text-align:center;color:#fff;text-decoration:none;transition:transform .15s ease}
+.app:active{transform:scale(.97)}
+.app:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.app svg{width:96px;height:auto;display:block}
+.app b{display:block;font:600 19px/1.4 Prompt,Sarabun,sans-serif}
+.app small{display:block;white-space:nowrap;font-size:14px;line-height:1.4;color:rgba(255,255,255,.86)}
+.cash{background:#12543A}
+.dep{background:#17406D}
+.powered{margin:0;text-align:center;font:500 13px/1.4 "Space Grotesk",sans-serif;color:light-dark(#75605a,#c4aaa0)}
+.powered b{font-weight:700;color:light-dark(#3A140B,#fbf3ec)}
+main .powered{margin-top:auto;padding-top:20px}
+@media(max-width:339px){.app small{display:none}.app{min-height:180px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div><img src="cash-counter/icon-512-white.png" alt="พันธุ์ไทย"><h1>พันธุ์ไทย</h1><p>สาขาถนนเทศบาล 3 (บ่อไร่)</p></div></header>
+<header>
+<svg class="mark" viewBox="214 150 600 700" aria-hidden="true"><g transform="translate(-78 0)" fill="#FFFFFF"><rect x="410" y="204" width="44" height="64" rx="22"></rect><rect x="490" y="154" width="44" height="114" rx="22"></rect><rect x="570" y="204" width="44" height="64" rx="22"></rect></g><g transform="translate(-13 0)"><g fill="none"><path d="M655 408H700A91 91 0 0 1 700 590H640" stroke="#3A140B" stroke-width="58"></path></g><path d="M263 320H631A36 36 0 0 1 667 356V560A180 180 0 0 1 487 740H376L262 829Q227 854 227 812V356A36 36 0 0 1 263 320Z" fill="#3A140B"></path><path d="M447 300V760M207 530H684" fill="none" stroke="#F2A33A" stroke-width="40"></path></g></svg>
+<div>
+<h1>MINI APP<span>SUPPORT FOR N661</span></h1>
+</div>
+</header>
 <main>
-<a class="app" href="cash-counter/"><span class="ic">💰</span><span class="tx"><b>นับเงิน</b><span>สรุปยอดสำรองเงินทอน และยอดขาย</span></span><span class="go">›</span></a>
-<a class="app" href="deposit/"><span class="ic">🧾</span><span class="tx"><b>ฝากเงินรายวัน</b><span>ถ่ายรูปใบฝากพร้อมติดป้ายกำกับ</span></span><span class="go">›</span></a>
+<nav>
+<a class="app cash" href="cash-counter/"><svg viewBox="224 150 576 672" aria-hidden="true"><g fill="#F2A33A"><rect x="410" y="204" width="44" height="64" rx="22"></rect><rect x="490" y="154" width="44" height="114" rx="22"></rect><rect x="570" y="204" width="44" height="64" rx="22"></rect></g><path d="M268 326H756A36 36 0 0 1 792 362V590A36 36 0 0 1 756 626H268A36 36 0 0 1 232 590V362A36 36 0 0 1 268 326Z" fill="#FFFFFF"></path><circle cx="512" cy="476" r="84" fill="#12543A"></circle><circle cx="322" cy="476" r="24" fill="#12543A"></circle><circle cx="702" cy="476" r="24" fill="#12543A"></circle><path d="M259 656H765A27 27 0 0 1 792 683V683A27 27 0 0 1 765 710H259A27 27 0 0 1 232 683V683A27 27 0 0 1 259 656Z" fill="#FFFFFF"></path><path d="M259 740H765A27 27 0 0 1 792 767V767A27 27 0 0 1 765 794H259A27 27 0 0 1 232 767V767A27 27 0 0 1 259 740Z" fill="#FFFFFF"></path></svg><span><b>นับเงิน</b><small>สรุปเงินทอน<br>และยอดขาย</small></span></a>
+<a class="app dep" href="deposit/"><svg viewBox="224 150 576 672" aria-hidden="true"><g fill="#F2A33A"><rect x="410" y="204" width="44" height="64" rx="22"></rect><rect x="490" y="154" width="44" height="114" rx="22"></rect><rect x="570" y="204" width="44" height="64" rx="22"></rect></g><path d="M302 362A36 36 0 0 1 338 326H686A36 36 0 0 1 722 362V806L652 750L582 806L512 750L442 806L372 750L302 806Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16" stroke-linejoin="round"></path><path d="M512 408V640M416 552L512 648L608 552" fill="none" stroke="#17406D" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><b>ฝากเงินรายวัน</b><small>ติดป้ายกำกับ<br>ใบฝากเงิน</small></span></a>
+</nav>
+<p class="powered">Powered by <b>Windsor911</b></p>
 </main>
 </body>
 </html>

@@ -1,0 +1,37 @@
+{
+  "id": "/support-n661/deposit/",
+  "lang": "th",
+  "name": "ฝากเงินรายวัน",
+  "short_name": "ฝากเงินรายวัน",
+  "description": "ถ่ายรูปใบฝากพร้อมติดป้ายกำกับ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#17406D",
+  "theme_color": "#17406D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

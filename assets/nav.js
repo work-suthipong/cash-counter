@@ -109,15 +109,44 @@
       if (name) openFrame(name, true); else closeFrame();
     });
   }
+  /* ---------- the main website (opens in its own window) ---------- */
+  // The tile fills the screen, the site opens over it, and the color waits
+  // here so it can shrink back into the tile when the person returns.
+  var away = false, wasHidden = false;
+  function openSite(a) {
+    leaving = true;
+    grow("main").then(function () {
+      away = true; wasHidden = false;
+      a.click();
+      // Nothing opened (blocked or cancelled): do not leave the cover up.
+      setTimeout(function () { if (away && !wasHidden) comeBack(); }, 1800);
+    });
+  }
+  function comeBack() {
+    if (!away) return;
+    away = false; leaving = false;
+    setTimeout(function () { shrink("main"); }, 180);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!away) return;
+    if (document.hidden) wasHidden = true; else comeBack();
+  });
+
   var shell = N661.host && window.parent.N661Shell;
 
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest("a[data-go], a[href='../']");
     if (!a) return;
-    if (leaving) { e.preventDefault(); return; }
+    if (leaving && !away) { e.preventDefault(); return; }
     var name = a.getAttribute("data-go");
     if (shell) { e.preventDefault(); shell.back(); return; }
+    if (name === "main") {
+      // Already animated (this is our own click), or no animation wanted: follow the link.
+      if (away || calm.matches || window.claude) { leaving = false; return; }
+      e.preventDefault(); openSite(a);
+      return;
+    }
     if (name && !window.claude) {
       e.preventDefault();
       history.pushState({ mini: name }, "");
@@ -156,7 +185,7 @@
     if (from) shrink(from); else clear();
   }
   window.addEventListener("pagehide", function () { clearTimeout(fallback); });
-  window.addEventListener("pageshow", function (e) { if (e.persisted) arrive(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { if (away) comeBack(); else arrive(); } });
 
   // Hold the color from the previous page until this one is ready.
   if (app === "hub" ? get("n661-from") : get("n661-in") === app) {

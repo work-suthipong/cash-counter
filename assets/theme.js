@@ -7,6 +7,11 @@
   var root = document.documentElement;
   var app = root.getAttribute("data-app") || "hub";
 
+  // Set when this page is open inside the launcher, which then owns the music.
+  var host = null;
+  try { if (window.parent !== window && window.parent.N661) host = window.parent.N661; } catch (e) { /* other origin */ }
+  var covered = false;
+
   /* ---------- saved settings (same keys the cash counter always used) ---------- */
   var KEYS = {
     mode: "cash-counter-theme", sound: "cash-counter-sound", music: "cash-counter-music-on",
@@ -244,15 +249,17 @@
   }
 
   /* ---------- theme music ---------- */
-  // Browsers only start sound from a real tap (finger up, not down), and every
-  // page needs its own player, so each page picks the song up where the last
-  // one left it and retries on taps until it is actually playing.
+  // Browsers only start sound from a real tap (finger up, not down), so taps
+  // retry until it is playing. Opened on its own, a mini app plays the song
+  // itself, from where the last page left it.
   var audio = null, startAt = 0;
   function wanted() { return state.music && theme().music && !document.hidden; }
   function savedTime() { try { return +sessionStorage.getItem("n661-music-at") || 0; } catch (e) { return 0; } }
   function saveTime() { try { if (audio && audio.currentTime) sessionStorage.setItem("n661-music-at", audio.currentTime); } catch (e) { /* ignore */ } }
   function play() { if (audio && wanted() && audio.paused) audio.play().catch(function () { /* next tap retries */ }); }
+  if (host) ["pointerup", "click", "keydown"].forEach(function (e) { document.addEventListener(e, function () { host.play(); }, { capture: true, passive: true }); });
   function syncMusic() {
+    if (host) return;
     var file = theme().music;
     if (!wanted()) { if (audio && !audio.paused) { audio.pause(); saveTime(); } return; }
     var src = ROOT + file;
@@ -301,8 +308,11 @@
     themes: COLOR_THEMES,
     theme: theme,
     icon: icon,
+    host: host,
+    play: play,
+    cover: function (on) { covered = on; listeners.forEach(function (f) { f(); }); },
     today: function () { return colorThemeById(autoThemeForDate(new Date())); },
-    effect: function () { return calmQuery.matches ? "none" : theme().effect || "none"; },
+    effect: function () { return covered || calmQuery.matches ? "none" : theme().effect || "none"; },
     swatch: function (th) { var b = brand(th); return "linear-gradient(135deg," + b.hero + " 50%," + (th.id === "classic" ? b.mark : th.clean ? b.mark : b.steam) + " 50%)"; },
     onChange: function (f) { listeners.push(f); }
   };

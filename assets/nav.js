@@ -1,6 +1,9 @@
-/* Page transitions between the launcher and the mini apps. Load in <head>
-   right after theme.js. A tile grows to fill the screen, the mini app fades in
-   under the same color, and going back shrinks it into its tile again. */
+/* Moving between the launcher and the mini apps. Load in <head> right after
+   theme.js. A tile grows to fill the screen, the mini app fades in under the
+   same color, and going back shrinks it into its tile again.
+   Mini apps open in a frame on top of the launcher so the theme music never
+   stops. Inside Claude they open as normal pages, because saving files there
+   only works from the top page. */
 (function () {
   "use strict";
   var root = document.documentElement, app = root.getAttribute("data-app");
@@ -54,12 +57,73 @@
     run(cover, [{ opacity: 1 }, { opacity: 0 }], 280).then(clear, clear);
   }
 
+  /* ---------- mini apps in a frame over the launcher ---------- */
+  var frame = null, shown = false, bar = null, barColor = "";
+  function lock(on) {
+    document.querySelectorAll("header,main").forEach(function (el) { el.inert = on; });
+    root.style.overflow = on ? "hidden" : "";
+  }
+  function openFrame(name, animate) {
+    var tile = document.querySelector('[data-go="' + name + '"]');
+    if (!tile || frame) return;
+    leaving = true; shown = false;
+    var ready = animate && !calm.matches ? grow(name) : (makeCover(name), Promise.resolve());
+    ready.then(function () {
+      if (!leaving) return;
+      frame = document.createElement("iframe");
+      frame.title = tile.querySelector("b").textContent;
+      frame.name = name;
+      frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;background:var(--sheet)";
+      frame.addEventListener("load", showFrame);
+      frame.src = tile.href;
+      document.body.appendChild(frame);
+      N661.cover(true); lock(true);
+    });
+  }
+  function showFrame() {
+    if (!frame || shown) return;
+    shown = true; leaving = false;
+    bar = document.querySelector('meta[name="theme-color"]'); barColor = bar.content;
+    try { bar.content = frame.contentDocument.querySelector('meta[name="theme-color"]').content; } catch (e) { /* ignore */ }
+    if (calm.matches) clear(); else reveal();
+    frame.focus();
+  }
+  function closeFrame() {
+    leaving = false;
+    if (!frame) return clear();
+    var name = frame.name;
+    var done = function () {
+      frame.remove(); frame = null; lock(false); N661.cover(false);
+      if (bar) bar.content = barColor;
+      shrink(name);
+    };
+    if (calm.matches) return done();
+    var c = makeCover(name);
+    run(c.firstChild, [{ transform: "scale(1.25)" }, { transform: CENTER }], 180);
+    run(c, [{ opacity: 0 }, { opacity: 1 }], 180).then(done, done);
+  }
+  if (app === "hub") {
+    window.N661Shell = { ready: showFrame, back: function () { history.back(); } };
+    window.addEventListener("popstate", function (e) {
+      var name = e.state && e.state.mini;
+      if (name) openFrame(name, true); else closeFrame();
+    });
+  }
+  var shell = N661.host && window.parent.N661Shell;
+
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest("a[data-go], a[href='../']");
     if (!a) return;
     if (leaving) { e.preventDefault(); return; }
     var name = a.getAttribute("data-go");
+    if (shell) { e.preventDefault(); shell.back(); return; }
+    if (name && !window.claude) {
+      e.preventDefault();
+      history.pushState({ mini: name }, "");
+      openFrame(name, true);
+      return;
+    }
     if (name) {
       put("n661-from", name); put("n661-in", name);
       if (calm.matches) return;
@@ -82,6 +146,10 @@
   });
 
   function arrive() {
+    if (shell) return shell.ready();
+    // Reloaded while a mini app was open: open it again.
+    var open = app === "hub" && !window.claude && history.state && history.state.mini;
+    if (open) { put("n661-from", null); return openFrame(open, false); }
     leaving = false;
     if (app !== "hub") return reveal();
     var from = get("n661-from"); put("n661-from", null);

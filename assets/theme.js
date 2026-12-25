@@ -194,11 +194,11 @@
   function brand(th) {
     if (th.id === "classic") return {
       hero: "#f2a33a", mark: "#3a140b", steam: "#ffffff", heroInk: "#3a140b",
-      cash: "#12543a", deposit: "#17406d", tileSteam: "#f2a33a", acc: "#f2a33a", onAcc: "#3a140b"
+      cash: "#12543a", deposit: "#17406d", main: "#3a140b", tileSteam: "#f2a33a", acc: "#f2a33a", onAcc: "#3a140b"
     };
     if (th.clean) return {
       hero: "#eceef1", mark: "#2f363f", steam: "#8c96a3", heroInk: "#2f363f",
-      cash: "#39424d", deposit: "#566270", tileSteam: "#cfd6de", acc: "#39424d", onAcc: "#ffffff"
+      cash: "#39424d", deposit: "#566270", main: "#20262d", tileSteam: "#cfd6de", acc: "#39424d", onAcc: "#ffffff"
     };
     // A fill dark enough for white text, whatever the hue.
     function fill(h, s, l) { var c = tone(h, s, l); while (contrast(c, "#ffffff") < 5.5) c = tone(h, s, l -= .01); return c; }
@@ -208,7 +208,7 @@
     var glow = tone(th.ha, .85 * th.sa, .7);
     return {
       hero: fill(th.hb, .62 * th.sb, .32), mark: "#ffffff", steam: glow, heroInk: "#ffffff",
-      cash: fill(th.hb, .6 * th.sb, .23), deposit: fill(th.ha, .62 * th.sa, .38), tileSteam: tone(th.ha, .85 * th.sa, .78),
+      cash: fill(th.hb, .6 * th.sb, .23), deposit: fill(th.ha, .62 * th.sa, .38), main: fill(th.hb, .5 * th.sb, .15), tileSteam: tone(th.ha, .85 * th.sa, .78),
       acc: acc, onAcc: onAcc
     };
   }
@@ -238,12 +238,12 @@
   }
 
   /* ---------- icons ---------- */
-  var ART = { hub: "<g transform=\"translate(-78 0)\" fill=\"{a}\"><rect x=\"410\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect><rect x=\"490\" y=\"154\" width=\"44\" height=\"114\" rx=\"22\"></rect><rect x=\"570\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect></g><g transform=\"translate(-13 0)\"><g fill=\"none\"><path d=\"M655 408H700A91 91 0 0 1 700 590H640\" stroke=\"{w}\" stroke-width=\"58\"></path></g><path d=\"M263 320H631A36 36 0 0 1 667 356V560A180 180 0 0 1 487 740H376L262 829Q227 854 227 812V356A36 36 0 0 1 263 320Z\" fill=\"{w}\"></path><path d=\"M447 300V760M207 530H684\" fill=\"none\" stroke=\"{g}\" stroke-width=\"40\"></path></g>", cash: "<g fill=\"{a}\"><rect x=\"410\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect><rect x=\"490\" y=\"154\" width=\"44\" height=\"114\" rx=\"22\"></rect><rect x=\"570\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect></g><path d=\"M268 326H756A36 36 0 0 1 792 362V590A36 36 0 0 1 756 626H268A36 36 0 0 1 232 590V362A36 36 0 0 1 268 326Z\" fill=\"{w}\"></path><circle cx=\"512\" cy=\"476\" r=\"84\" fill=\"{g}\"></circle><circle cx=\"322\" cy=\"476\" r=\"24\" fill=\"{g}\"></circle><circle cx=\"702\" cy=\"476\" r=\"24\" fill=\"{g}\"></circle><path d=\"M259 656H765A27 27 0 0 1 792 683V683A27 27 0 0 1 765 710H259A27 27 0 0 1 232 683V683A27 27 0 0 1 259 656Z\" fill=\"{w}\"></path><path d=\"M259 740H765A27 27 0 0 1 792 767V767A27 27 0 0 1 765 794H259A27 27 0 0 1 232 767V767A27 27 0 0 1 259 740Z\" fill=\"{w}\"></path>", deposit: "<g fill=\"{a}\"><rect x=\"410\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect><rect x=\"490\" y=\"154\" width=\"44\" height=\"114\" rx=\"22\"></rect><rect x=\"570\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect></g><path d=\"M302 362A36 36 0 0 1 338 326H686A36 36 0 0 1 722 362V806L652 750L582 806L512 750L442 806L372 750L302 806Z\" fill=\"{w}\" stroke=\"{w}\" stroke-width=\"16\" stroke-linejoin=\"round\"></path><path d=\"M512 408V640M416 552L512 648L608 552\" fill=\"none\" stroke=\"{g}\" stroke-width=\"56\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path>" };
+  var ART = { main: "<g fill=\"{a}\"><rect x=\"345\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect><rect x=\"425\" y=\"154\" width=\"44\" height=\"114\" rx=\"22\"></rect><rect x=\"505\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect></g><path d=\"M655 408H700A91 91 0 0 1 700 590H640\" fill=\"none\" stroke=\"{w}\" stroke-width=\"58\"></path><path d=\"M263 320H631A36 36 0 0 1 667 356V560A180 180 0 0 1 487 740H376L262 829Q227 854 227 812V356A36 36 0 0 1 263 320Z\" fill=\"{w}\"></path>", hub: "<g transform=\"translate(-78 0)\" fill=\"{a}\"><rect x=\"410\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect><rect x=\"490\" y=\"154\" width=\"44\" height=\"114\" rx=\"22\"></rect><rect x=\"570\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect></g><g transform=\"translate(-13 0)\"><g fill=\"none\"><path d=\"M655 408H700A91 91 0 0 1 700 590H640\" stroke=\"{w}\" stroke-width=\"58\"></path></g><path d=\"M263 320H631A36 36 0 0 1 667 356V560A180 180 0 0 1 487 740H376L262 829Q227 854 227 812V356A36 36 0 0 1 263 320Z\" fill=\"{w}\"></path><path d=\"M447 300V760M207 530H684\" fill=\"none\" stroke=\"{g}\" stroke-width=\"40\"></path></g>", cash: "<g fill=\"{a}\"><rect x=\"410\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect><rect x=\"490\" y=\"154\" width=\"44\" height=\"114\" rx=\"22\"></rect><rect x=\"570\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect></g><path d=\"M268 326H756A36 36 0 0 1 792 362V590A36 36 0 0 1 756 626H268A36 36 0 0 1 232 590V362A36 36 0 0 1 268 326Z\" fill=\"{w}\"></path><circle cx=\"512\" cy=\"476\" r=\"84\" fill=\"{g}\"></circle><circle cx=\"322\" cy=\"476\" r=\"24\" fill=\"{g}\"></circle><circle cx=\"702\" cy=\"476\" r=\"24\" fill=\"{g}\"></circle><path d=\"M259 656H765A27 27 0 0 1 792 683V683A27 27 0 0 1 765 710H259A27 27 0 0 1 232 683V683A27 27 0 0 1 259 656Z\" fill=\"{w}\"></path><path d=\"M259 740H765A27 27 0 0 1 792 767V767A27 27 0 0 1 765 794H259A27 27 0 0 1 232 767V767A27 27 0 0 1 259 740Z\" fill=\"{w}\"></path>", deposit: "<g fill=\"{a}\"><rect x=\"410\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect><rect x=\"490\" y=\"154\" width=\"44\" height=\"114\" rx=\"22\"></rect><rect x=\"570\" y=\"204\" width=\"44\" height=\"64\" rx=\"22\"></rect></g><path d=\"M302 362A36 36 0 0 1 338 326H686A36 36 0 0 1 722 362V806L652 750L582 806L512 750L442 806L372 750L302 806Z\" fill=\"{w}\" stroke=\"{w}\" stroke-width=\"16\" stroke-linejoin=\"round\"></path><path d=\"M512 408V640M416 552L512 648L608 552\" fill=\"none\" stroke=\"{g}\" stroke-width=\"56\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path>" };
   function icon(name, bare) {
     var b = brand(theme()), hub = name === "hub";
     var c = { g: hub ? b.hero : b[name], w: hub ? b.mark : "#ffffff", a: hub ? b.steam : b.tileSteam };
     var art = ART[name].replace(/\{([gwa])\}/g, function (_, k) { return c[k]; });
-    if (bare) return '<svg viewBox="' + (hub ? "214 130 600 720" : "224 150 576 672") + '" aria-hidden="true">' + art + "</svg>";
+    if (bare) return '<svg viewBox="' + (hub ? "214 130 600 720" : name === "main" ? "214 140 620 710" : "224 150 576 672") + '" aria-hidden="true">' + art + "</svg>";
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" style="display:block" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="' + c.g + '"/><g transform="' +
       (hub ? "translate(41 41) scale(.92)" : "translate(51 82) scale(.9)") + '">' + art + "</g></svg>";
   }
@@ -287,7 +287,7 @@
     if (state.mode === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", state.mode);
     root.style.colorScheme = shade();
     for (var k in t) root.style.setProperty("--" + k, t[k]);
-    root.style.setProperty("--tile-cash", b.cash); root.style.setProperty("--tile-deposit", b.deposit);
+    root.style.setProperty("--tile-cash", b.cash); root.style.setProperty("--tile-deposit", b.deposit); root.style.setProperty("--tile-main", b.main);
     var bar = document.querySelector('meta[name="theme-color"]');
     if (bar) bar.content = app === "hub" ? b.hero : app === "deposit" ? b.deposit : t.bg;
     var fav = document.querySelector('link[rel="icon"]');

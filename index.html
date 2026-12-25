@@ -37,15 +37,18 @@ header{position:relative;display:flex;flex-direction:column;align-items:center;g
 .name{margin:0;font:800 34px/1 Lexend,sans-serif;letter-spacing:-.035em}
 .name span{display:block;margin-top:8px;font-weight:600;font-size:15px;line-height:1.2;letter-spacing:.01em}
 main{flex:1;display:flex;flex-direction:column;background:var(--sheet);border-radius:32px 32px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));transition:background .3s}
-nav{width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:228px;padding:20px 10px;border-radius:28px;text-align:center;color:#fff;text-decoration:none;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .3s}
+nav{width:100%;max-width:520px;margin:0 auto;display:grid;gap:12px}
+.app{display:flex;align-items:center;gap:18px;min-height:116px;padding:16px 20px;border-radius:28px;color:#fff;text-decoration:none;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .3s}
 .app:active{transform:scale(.96)}
-.app i{width:96px}
-.app svg{width:100%;height:auto;display:block}
-.app b{display:block;font:600 19px/1.4 Prompt,Sarabun,sans-serif}
+.app i{flex:none;width:68px}
+.app>span{flex:1}
+.app>svg{flex:none;width:22px}
+.app i svg{width:100%;height:auto;display:block}
+.app b{display:block;font:600 20px/1.4 Prompt,Sarabun,sans-serif}
 .app small{display:block;white-space:nowrap;font-size:14px;line-height:1.4;color:rgba(255,255,255,.9)}
 .cash{background:var(--tile-cash)}
 .dep{background:var(--tile-deposit)}
+.web{background:var(--tile-main);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .powered{margin:0;text-align:center;font:500 13px/1.4 "Space Grotesk",sans-serif;color:var(--mute)}
 .powered b{font-weight:700;color:var(--ink)}
 main .powered{margin-top:auto;padding-top:20px}
@@ -92,7 +95,7 @@ dialog h2{margin:0 0 14px;font:600 20px/1.4 Prompt,Sarabun,sans-serif}
 .sw input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
 .close{position:sticky;bottom:0;box-shadow:0 14px 0 10px var(--card);width:100%;min-height:50px;margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--field);font-weight:600}
 [hidden]{display:none!important}
-@media(max-width:339px){.app small{display:none}.app{min-height:180px}}
+@media(max-width:339px){.app{gap:12px;padding:14px}.app i{width:56px}.app b{font-size:18px}.app small{white-space:normal}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -110,8 +113,9 @@ dialog h2{margin:0 0 14px;font:600 20px/1.4 Prompt,Sarabun,sans-serif}
 </header>
 <main>
 <nav>
-<a class="app cash" data-go="cash" href="cash-counter/"><i data-icon="cash" data-bare></i><span><b>นับเงิน</b><small>สรุปเงินทอน<br>และยอดขาย</small></span></a>
-<a class="app dep" data-go="deposit" href="deposit/"><i data-icon="deposit" data-bare></i><span><b>ฝากเงินรายวัน</b><small>ติดป้ายกำกับ<br>ใบฝากเงิน</small></span></a>
+<a class="app cash" data-go="cash" href="cash-counter/"><i data-icon="cash" data-bare></i><span><b>นับเงิน</b><small>สรุปเงินทอนและยอดขาย</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+<a class="app dep" data-go="deposit" href="deposit/"><i data-icon="deposit" data-bare></i><span><b>ฝากเงินรายวัน</b><small>ติดป้ายกำกับใบฝากเงิน</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
+<a class="app web" href="https://script.google.com/macros/s/AKfycbz-Pw5EsUXIthTqNBDACMao2QnFDrDsjnSFXpkFobB0fXu1XHhHFbpP8Rj_nvAr8VJZ/exec" target="_blank" rel="noopener"><i data-icon="main" data-bare></i><span><b>Support N661</b><small>เปิดเว็บหลัก</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16L18 6M10 6h8v8"/></svg></a>
 </nav>
 <p class="powered">Powered by <b>Windsor911</b></p>
 </main>

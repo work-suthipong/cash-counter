@@ -140,7 +140,7 @@ header .back:active{transform:scale(.88) rotate(-6deg)}
 {
 const $=i=>document.getElementById(i);
 const FONT='Sarabun',IMGFONT='Prompt';
-const logo=new Image();logo.src='../cash-counter/icon-512-white.png';
+const logo=new Image();logo.onerror=()=>{logo.onerror=null;logo.src='../cash-counter/icon-512-white.png'};logo.src='logo.png';
 let imgs=[]; // {bmp,file,url}
 let outBlob=null,outUrl=null,timer=0,confirmed=false,dl=null,readCtl=null;
 
@@ -302,7 +302,7 @@ async function draw(){
     const W=ws.reduce((a,b)=>a+b,0)+gap*(n-1);
     const P=Math.round(W*(n>1?0.02:0.03));
     let size=Math.round((n>1?H:W)*0.045);
-    for(;size>16;size-=2){x.font=F(size);if(P+size*3.3+size*0.6+x.measureText(L1).width+P<=W)break}
+    for(;size>16;size-=2){x.font=F(size);if(P+size*3.3*lr+size*0.6+x.measureText(L1).width+P<=W)break}
     size=Math.max(16,size);
     return {H,ws,W,P,size,band:Math.round(size*4.1)};
   }
@@ -316,13 +316,13 @@ async function draw(){
   c.width=W;c.height=H+band;
   x.fillStyle='#fff';x.fillRect(0,0,W,H+band);
   let px=0;imgs.forEach((m,i)=>{x.drawImage(m.bmp,px,band,ws[i],H);px+=ws[i]+gap});
-  const lh=Math.round(size*3.3),dw=Math.round(lh*0.79),dh=Math.round(dw/lr);
+  const lh=Math.round(size*3.3),lw=Math.round(lh*lr);
   if(logo.naturalWidth){
     const lc=document.createElement('canvas'),lx=lc.getContext('2d');lc.width=logo.naturalWidth;lc.height=logo.naturalHeight;
     lx.drawImage(logo,0,0);lx.globalCompositeOperation='source-in';lx.fillStyle='#3a1a12';lx.fillRect(0,0,lc.width,lc.height);
-    x.drawImage(lc,P+Math.round((lh-dw)/2),Math.round((band-dh)/2),dw,dh);
+    x.drawImage(lc,P,Math.round((band-lh)/2),lw,lh);
   }
-  const tx=P+lh+Math.round(size*0.6),ls=size*1.4,mid=band/2;
+  const tx=P+lw+Math.round(size*0.6),ls=size*1.4,mid=band/2;
   x.fillStyle='#3a1a12';x.textBaseline='middle';x.textAlign='left';x.font=F(size);
   x.fillText(L1,tx,mid-ls/2);x.fillText(L2,tx,mid+ls/2);
   const rd=$('rdate').value,rt=$('rtime').value;

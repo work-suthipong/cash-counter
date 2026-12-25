@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-app="hub">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,52 +8,168 @@
 <meta name="theme-color" content="#F2A33A">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script src="assets/theme.js"></script>
+<script src="assets/nav.js"></script>
+<script>
+// Loading screen once per launch, not every time someone comes back from a mini app.
+try{if(sessionStorage.getItem('n661-seen'))document.documentElement.classList.add('seen');sessionStorage.setItem('n661-seen','1')}catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;800&family=Prompt:wght@600&family=Sarabun:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--amber:#F2A33A;--brown:#3A140B;--sheet:light-dark(#ffffff,#1a0a06)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--sheet)}
-body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--amber);color:var(--brown);font:16px/1.5 Sarabun,"Noto Sans Thai",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-header{display:flex;flex-direction:column;align-items:center;gap:16px;padding:calc(36px + env(safe-area-inset-top)) 20px 28px;text-align:center}
-.mark{width:92px;height:auto;display:block;overflow:visible}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--hero);color:var(--hero-ink);font:16px/1.5 Sarabun,"Noto Sans Thai",system-ui,sans-serif;transition:background .3s}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+header{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:calc(36px + env(safe-area-inset-top)) 20px 28px;text-align:center}
+.gear{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--hero-ink) 12%,transparent);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.gear:active{transform:scale(.88) rotate(30deg)}
+.gear svg{width:22px;height:22px}
+.mark{width:92px}
+.mark svg{display:block;width:100%;height:auto;overflow:visible}
 .mark rect{transform-box:fill-box;transform-origin:50% 100%;animation:steam 2.4s ease-in-out infinite}
 .mark rect:nth-of-type(2){animation-delay:.3s}
 .mark rect:nth-of-type(3){animation-delay:.6s}
 @keyframes steam{50%{transform:translateY(-10px) scaleY(1.4)}}
-h1{margin:0;font:800 34px/1 Lexend,sans-serif;letter-spacing:-.035em}
-h1 span{display:block;margin-top:8px;font-weight:600;font-size:15px;line-height:1.2;letter-spacing:.01em}
-main{flex:1;display:flex;flex-direction:column;background:var(--sheet);border-radius:32px 32px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+.name{margin:0;font:800 34px/1 Lexend,sans-serif;letter-spacing:-.035em}
+.name span{display:block;margin-top:8px;font-weight:600;font-size:15px;line-height:1.2;letter-spacing:.01em}
+main{flex:1;display:flex;flex-direction:column;background:var(--sheet);border-radius:32px 32px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));transition:background .3s}
 nav{width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:228px;padding:20px 10px;border-radius:28px;text-align:center;color:#fff;text-decoration:none;transition:transform .15s ease}
-.app:active{transform:scale(.97)}
-.app:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-.app svg{width:96px;height:auto;display:block}
+.app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:228px;padding:20px 10px;border-radius:28px;text-align:center;color:#fff;text-decoration:none;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .3s}
+.app:active{transform:scale(.96)}
+.app i{width:96px}
+.app svg{width:100%;height:auto;display:block}
 .app b{display:block;font:600 19px/1.4 Prompt,Sarabun,sans-serif}
-.app small{display:block;white-space:nowrap;font-size:14px;line-height:1.4;color:rgba(255,255,255,.86)}
-.cash{background:#12543A}
-.dep{background:#17406D}
-.powered{margin:0;text-align:center;font:500 13px/1.4 "Space Grotesk",sans-serif;color:light-dark(#75605a,#c4aaa0)}
-.powered b{font-weight:700;color:light-dark(#3A140B,#fbf3ec)}
+.app small{display:block;white-space:nowrap;font-size:14px;line-height:1.4;color:rgba(255,255,255,.9)}
+.cash{background:var(--tile-cash)}
+.dep{background:var(--tile-deposit)}
+.powered{margin:0;text-align:center;font:500 13px/1.4 "Space Grotesk",sans-serif;color:var(--mute)}
+.powered b{font-weight:700;color:var(--ink)}
 main .powered{margin-top:auto;padding-top:20px}
+
+/* loading screen */
+.splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--hero);color:var(--hero-ink);text-align:center;transition:opacity .4s ease,visibility .4s}
+.splash.off{opacity:0;visibility:hidden}
+.seen .splash{display:none}
+.splash .mark{width:132px;animation:pop .6s cubic-bezier(.34,1.56,.64,1)}
+.splash .name{font-size:40px}
+.splash .name span{font-size:16px}
+.bar{width:120px;height:4px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--hero-ink) 18%,transparent)}
+.bar::after{content:"";display:block;height:100%;border-radius:2px;background:var(--hero-ink);transform-origin:0 50%;animation:fill 1.7s cubic-bezier(.4,0,.2,1) both}
+.splash .powered{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));color:inherit}
+.splash .powered b{color:inherit}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+@keyframes fill{from{transform:scaleX(0)}}
+
+/* settings */
+dialog{position:fixed;inset:auto 0 0;width:100%;max-width:520px;max-height:88vh;max-height:88dvh;margin:0 auto;padding:22px 18px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:28px 28px 0 0;background:var(--card);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+dialog h2{margin:0 0 14px;font:600 20px/1.4 Prompt,Sarabun,sans-serif}
+.set{padding:14px 0;border-top:1px solid var(--line)}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+.set b{font-size:16px}
+.note{font-size:14px;color:var(--mute)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:10px;padding:4px;border-radius:14px;background:var(--field);border:1px solid var(--line)}
+.seg button{min-height:42px;border:0;border-radius:10px;background:none;font-size:15px;font-weight:600;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.seg button:active,.chip:active,.close:active{transform:scale(.95)}
+.seg [aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.picker h3{margin:16px 0 8px;font-size:14px;font-weight:600;color:var(--mute)}
+.picker div{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);font-size:15px;text-align:left;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.chip i{flex:none;width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc);font-weight:600}
+.sw{position:relative;width:52px;height:32px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sw span{display:block;height:100%;border-radius:16px;background:var(--line);pointer-events:none;transition:background .2s}
+.sw span::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.close{position:sticky;bottom:0;box-shadow:0 14px 0 10px var(--card);width:100%;min-height:50px;margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--field);font-weight:600}
+[hidden]{display:none!important}
 @media(max-width:339px){.app small{display:none}.app{min-height:180px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-<svg class="mark" viewBox="214 150 600 700" aria-hidden="true"><g transform="translate(-78 0)" fill="#FFFFFF"><rect x="410" y="204" width="44" height="64" rx="22"></rect><rect x="490" y="154" width="44" height="114" rx="22"></rect><rect x="570" y="204" width="44" height="64" rx="22"></rect></g><g transform="translate(-13 0)"><g fill="none"><path d="M655 408H700A91 91 0 0 1 700 590H640" stroke="#3A140B" stroke-width="58"></path></g><path d="M263 320H631A36 36 0 0 1 667 356V560A180 180 0 0 1 487 740H376L262 829Q227 854 227 812V356A36 36 0 0 1 263 320Z" fill="#3A140B"></path><path d="M447 300V760M207 530H684" fill="none" stroke="#F2A33A" stroke-width="40"></path></g></svg>
-<div>
-<h1>MINI APP<span>SUPPORT FOR N661</span></h1>
+<div class="splash" id="splash" aria-hidden="true">
+<div class="mark" data-icon="hub" data-bare></div>
+<p class="name">MINI APP<span>SUPPORT FOR N661</span></p>
+<div class="bar"></div>
+<p class="powered">Powered by <b>Windsor911</b></p>
 </div>
+<header>
+<button class="gear" id="gear" type="button" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+<div class="mark" data-icon="hub" data-bare></div>
+<h1 class="name">MINI APP<span>SUPPORT FOR N661</span></h1>
 </header>
 <main>
 <nav>
-<a class="app cash" href="cash-counter/"><svg viewBox="224 150 576 672" aria-hidden="true"><g fill="#F2A33A"><rect x="410" y="204" width="44" height="64" rx="22"></rect><rect x="490" y="154" width="44" height="114" rx="22"></rect><rect x="570" y="204" width="44" height="64" rx="22"></rect></g><path d="M268 326H756A36 36 0 0 1 792 362V590A36 36 0 0 1 756 626H268A36 36 0 0 1 232 590V362A36 36 0 0 1 268 326Z" fill="#FFFFFF"></path><circle cx="512" cy="476" r="84" fill="#12543A"></circle><circle cx="322" cy="476" r="24" fill="#12543A"></circle><circle cx="702" cy="476" r="24" fill="#12543A"></circle><path d="M259 656H765A27 27 0 0 1 792 683V683A27 27 0 0 1 765 710H259A27 27 0 0 1 232 683V683A27 27 0 0 1 259 656Z" fill="#FFFFFF"></path><path d="M259 740H765A27 27 0 0 1 792 767V767A27 27 0 0 1 765 794H259A27 27 0 0 1 232 767V767A27 27 0 0 1 259 740Z" fill="#FFFFFF"></path></svg><span><b>นับเงิน</b><small>สรุปเงินทอน<br>และยอดขาย</small></span></a>
-<a class="app dep" href="deposit/"><svg viewBox="224 150 576 672" aria-hidden="true"><g fill="#F2A33A"><rect x="410" y="204" width="44" height="64" rx="22"></rect><rect x="490" y="154" width="44" height="114" rx="22"></rect><rect x="570" y="204" width="44" height="64" rx="22"></rect></g><path d="M302 362A36 36 0 0 1 338 326H686A36 36 0 0 1 722 362V806L652 750L582 806L512 750L442 806L372 750L302 806Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16" stroke-linejoin="round"></path><path d="M512 408V640M416 552L512 648L608 552" fill="none" stroke="#17406D" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><b>ฝากเงินรายวัน</b><small>ติดป้ายกำกับ<br>ใบฝากเงิน</small></span></a>
+<a class="app cash" data-go="cash" href="cash-counter/"><i data-icon="cash" data-bare></i><span><b>นับเงิน</b><small>สรุปเงินทอน<br>และยอดขาย</small></span></a>
+<a class="app dep" data-go="deposit" href="deposit/"><i data-icon="deposit" data-bare></i><span><b>ฝากเงินรายวัน</b><small>ติดป้ายกำกับ<br>ใบฝากเงิน</small></span></a>
 </nav>
 <p class="powered">Powered by <b>Windsor911</b></p>
 </main>
+
+<dialog id="settings" aria-labelledby="setTitle">
+<h2 id="setTitle" tabindex="-1" autofocus>ตั้งค่า</h2>
+<div class="set"><b>โหมดสี</b>
+<div class="seg" data-set="mode"><button type="button" value="system">อัตโนมัติ</button><button type="button" value="light">สว่าง</button><button type="button" value="dark">มืด</button></div></div>
+<div class="set"><div class="line"><b>ธีม</b><span class="note" id="today"></span></div>
+<div class="seg" data-set="pick"><button type="button" value="auto">ตามเทศกาล</button><button type="button" value="manual">เลือกเอง</button></div>
+<div class="picker" id="picker" hidden></div></div>
+<div class="set"><label class="line"><b>เสียงปุ่ม</b><span class="sw"><input type="checkbox" data-switch="sound"><span></span></span></label></div>
+<div class="set"><label class="line"><b>เพลงธีม</b><span class="sw"><input type="checkbox" data-switch="music"><span></span></span></label></div>
+<button class="close" id="close" type="button">ปิด</button>
+</dialog>
+
+<script src="assets/fx.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),dlg=$('settings'),buzz=()=>navigator.vibrate?.(10);
+
+/* loading screen */
+setTimeout(()=>$('splash').classList.add('off'),1900);
+
+/* settings */
+$('picker').innerHTML=[['base','พื้นฐาน'],['festival','เทศกาล']].map(([g,n])=>`<h3>${n}</h3><div>${N661.themes.filter(t=>t.group===g).map(t=>`<button type="button" class="chip" value="${t.id}"><i style="background:${N661.swatch(t)}"></i>${t.name}</button>`).join('')}</div>`).join('');
+function sync(){
+  dlg.querySelectorAll('[data-set] button').forEach(b=>b.setAttribute('aria-pressed',N661.get(b.parentNode.dataset.set)===b.value));
+  dlg.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',N661.get('manual')===b.value));
+  dlg.querySelectorAll('[data-switch]').forEach(c=>c.checked=N661.get(c.dataset.switch));
+  $('picker').hidden=N661.get('pick')!=='manual';
+  $('today').textContent=N661.theme().name;
+}
+N661.onChange(sync);sync();
+dlg.addEventListener('click',e=>{
+  if(e.target===dlg)return dlg.close();
+  const b=e.target.closest('button');if(!b||b===$('close'))return;
+  buzz();
+  N661.set(b.classList.contains('chip')?'manual':b.parentNode.dataset.set,b.value);
+});
+dlg.addEventListener('change',e=>{
+  const k=e.target.dataset.switch;if(!k)return;
+  buzz();N661.set(k,e.target.checked);
+  if(k==='sound'&&e.target.checked)tick();
+});
+$('close').addEventListener('click',()=>{buzz();dlg.close()});
+$('gear').addEventListener('click',()=>{buzz();dlg.showModal()});
+
+let ac;
+function tick(){
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.01;
+    o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1);
+  }catch(e){}
+}
+}
+</script>
 </body>
 </html>

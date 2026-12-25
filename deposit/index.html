@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-app="deposit">
 <head>
 <meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<script src="../assets/nav.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ฝากเงินรายวัน</title>
 <link rel="manifest" href="manifest.json">
@@ -20,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 :focus:not(:focus-visible){outline:none}
-input:focus-visible{outline:none;border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(242,163,58,.28)}
+input:focus-visible{outline:none;border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -29,7 +31,7 @@ input:focus-visible{outline:none;border-color:var(--acc)!important;box-shadow:0 
 header{background:var(--brand);color:#fff;padding:14px 16px}
 header div{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
 header .lg{display:grid;place-items:center;flex:none}
-header .lg img{width:72px;height:72px;margin:-10px -14px -10px -18px;display:block}
+header .lg span{width:72px;height:72px;margin:-10px -14px -10px -18px;display:block}
 header .back{margin-left:auto;display:grid;place-items:center;width:38px;height:38px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;flex:none}
 header .back svg{width:20px;height:20px}
 body:not(.has) .after{display:none}
@@ -73,7 +75,7 @@ header .back:active{transform:scale(.88) rotate(-6deg)}
 .out img{width:100%;height:auto;display:block}
 .out p{color:var(--mute);margin:24px}
 </style>
-<header><div><span class="lg"><img src="icon-192.png" alt=""></span><h1>ฝากเงินรายวัน</h1><a class="back" href="../" aria-label="กลับเมนูหลัก" title="กลับเมนูหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a></div></header>
+<header><div><span class="lg"><span data-icon="deposit"></span></span><h1>ฝากเงินรายวัน</h1><a class="back" href="../" aria-label="กลับเมนูหลัก" title="กลับเมนูหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a></div></header>
 <main>
 <section class="panel">
 <label class="pick">+ เลือกรูป (1–3 รูป)<input id="files" type="file" accept="image/*" multiple></label>
@@ -388,5 +390,6 @@ $('clear').addEventListener('click',()=>{
 schedule();
 }
 </script>
+<script src="../assets/fx.js"></script>
 </body>
 </html>
